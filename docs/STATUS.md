@@ -33,8 +33,8 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 
 ## Waiting on others
 
-- **Google** (brand verification of the Drive sign-in, logo): refused again on 2026-12-15: "The website of your home page URL … is not registered to you". Others report the same for `github.io` pages even with a verified Search Console property; the one reported success used an own domain, verified by DNS as a *Domain* property. The sign-in itself works without it (`drive.file` is not a sensitive scope).
-- **Website:** https://larplauncher.app/ since 2026-12-15 (domain and DNS at Cloudflare, records "DNS only"; GitHub Pages serves it, the custom domain is set in the repository's Pages settings; the old github.io address redirects). It was not on Google under the old address. Only the maintainer can do: verify the domain in the Search Console as a *Domain* property (DNS TXT), submit `sitemap.xml`, request indexing; in the Google Cloud project change the home page, the privacy policy and the terms URL and the authorized domain, then retry the brand verification after 24 hours.
+- **Google** (brand verification of the Drive sign-in, logo): verified on 2026-12-15 with the own domain, minutes after it was confirmed in the Search Console as a *Domain* property (it had been refused for the github.io address). The maintainer still has to click *Publish branding* within 7 days (by 2026-12-22), or the result expires.
+- **Website:** https://larplauncher.app/ since 2026-12-15 (domain and DNS at Cloudflare, records "DNS only"; GitHub Pages serves it, the custom domain is set in the repository's Pages settings; the old github.io address redirects). It was not on Google under the old address. On 2026-12-15 the domain was confirmed in the Search Console, the sitemap read (3 pages) and indexing requested; check with `site:larplauncher.app` whether it is listed. Keep Google's TXT record in the DNS.
 - **larp's GitHub repository answered 404 on 2026-12-15 (evening)**, the whole account `larpcity` too; the mirror git.larpcity.xyz worked. `source::DEFAULT_REPO` points to GitHub. Check whether it is back before changing anything.
 
 ## Open

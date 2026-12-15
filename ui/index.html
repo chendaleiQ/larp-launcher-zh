@@ -250,6 +250,16 @@
             <div id="pads-live" class="sr-only" aria-live="polite"></div>
           </div>
 
+          <!-- the screen the game opens on (screen.js, src/screen.rs) -->
+          <div id="screen-block" class="block windows-only hidden">
+            <div class="label-row"><label class="label" for="screen-select" data-i18n="screen.label"></label></div>
+            <div class="screen-row">
+              <div><select id="screen-select" data-cselect aria-describedby="screen-note"></select></div>
+              <div id="screen-size-field" class="hidden"><select id="screen-size" data-cselect data-i18n-aria-label="screen.size" aria-describedby="screen-note"></select></div>
+            </div>
+            <div id="screen-note" class="muted small"></div>
+          </div>
+
           <!-- how old the newest backup is; opens the Backup page (backup.js) -->
           <button id="bk-chip" class="bk-chip installed-only hidden" type="button">
             <svg class="ico bk-chip-ico" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.8 15.5h8.4a3.3 3.3 0 0 0 .5-6.6 4.8 4.8 0 0 0-9.3-.6A3.6 3.6 0 0 0 5.8 15.5z"/><path d="M10 13V8.6M8 10.4l2-2 2 2"/></svg>
@@ -1389,6 +1399,7 @@
   <script src="logs.js"></script>
   <script src="diag.js"></script>
   <script src="prepare.js"></script>
+  <script src="screen.js"></script>
   <script src="nav.js"></script>
   <script src="larp-settings-i18n.js"></script>
   <script src="setting-texts-extra.js"></script>

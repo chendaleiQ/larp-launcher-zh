@@ -126,6 +126,27 @@ pub struct Mode {
     pub prepare: bool,
     /// The PresentMon recording (`start_recording`).
     pub frames: Option<Result<PathBuf, String>>,
+    /// The screen to open the game on (`screen`, Windows only) and the output size picked for
+    /// it; None: where Windows opens it.
+    pub screen: Option<(crate::screen::Screen, Option<String>)>,
+}
+
+/// settings.ini's `resolution`; "" when the file or the key is missing.
+pub fn current_resolution(install: &Path) -> String {
+    let text = std::fs::read_to_string(crate::stores::store_path(install, crate::stores::Store::Settings)).unwrap_or_default();
+    crate::settings::parse_game(&text)
+        .into_iter()
+        .find(|s| s.section == "picture" && s.key == "resolution")
+        .map_or_else(String::new, |s| s.value)
+}
+
+/// What a chosen screen changes for this run only: HDR stays off on a screen that does not show
+/// it, and the output size of settings.ini gives way when it does not suit the screen.
+#[cfg_attr(target_os = "linux", allow(dead_code))]
+fn fit_to_screen(install: &Path, launcher: &mut LauncherOptions, screen: &crate::screen::Screen, picked: Option<&str>) -> Option<(String, String)> {
+    launcher.hdr &= screen.hdr_on;
+    let size = crate::screen::resolution_for(screen, picked, &current_resolution(install), &crate::settings::resolution_choices())?;
+    Some(("LARP_RESOLUTION".into(), size))
 }
 
 /// Starts the PresentMon recording for a run of `install` (`frames`: None = off, Err = on but
@@ -175,12 +196,14 @@ where
     F: FnOnce(Failure) + Send + 'static,
 {
     let exe = game_exe(lang, install)?;
-    let launcher = crate::stores::load_launcher_options(install);
+    let mut launcher = crate::stores::load_launcher_options(install);
     // best effort: a menu file that cannot be written is no reason not to play
     let _ = crate::settings::repair_menu_flags(lang, install);
     let start_err = |e: std::io::Error| trf(lang, "err.play_start", &[("e", &e.to_string())]);
 
+    let size = mode.screen.as_ref().and_then(|(s, picked)| fit_to_screen(install, &mut launcher, s, picked.as_deref()));
     let mut env = build_env(install, &launcher, mode.no_mods);
+    env.extend(size);
     if mode.prepare {
         env.push((crate::prepare::ENV.into(), "1".into()));
     }
@@ -223,6 +246,10 @@ where
     };
     crate::diag::note_start(install, started_unix, csv);
     let pid = child.id();
+    #[cfg(windows)]
+    if let Some((s, _)) = mode.screen {
+        crate::screen::place(pid, s);
+    }
 
     let to_log = |log: Arc<Mutex<File>>| {
         move |line: &str| {

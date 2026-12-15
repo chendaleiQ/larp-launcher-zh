@@ -340,6 +340,9 @@ pub struct LauncherState {
     /// beside larp (`presentmon`). Off by default.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub presentmon: bool,
+    /// The screen the game opens on (`screen`); None: where Windows opens it.
+    #[serde(default, deserialize_with = "lenient_value", skip_serializing_if = "Option::is_none")]
+    pub screen: Option<crate::screen::Choice>,
 }
 
 fn is_default_drive(d: &crate::gdrive::DriveState) -> bool {
@@ -381,6 +384,7 @@ impl Default for LauncherState {
             ai_agents: crate::aiagents::AiSettings::default(),
             adapted_recs: BTreeMap::new(),
             presentmon: false,
+            screen: None,
         }
     }
 }

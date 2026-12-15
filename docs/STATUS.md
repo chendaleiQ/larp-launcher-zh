@@ -11,7 +11,9 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
    - The launcher says "Game is running" in that state, also after its own restart. To do: tell such a process from a running one and say that Windows must be restarted; `procs::stop_larp` throws its result away, report it; write guards must stay on, as larp's files may still be in use.
    - To check: whether the preparation without mods ends cleanly, and whether the 5 s of `end_hung_preparation` are involved.
    - The window is hidden on Linux only (`linux::can_hide`); on Windows it opens. Find out whether it can be hidden there.
-5. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
+5. **Screen choice (Windows), on master, not released:** `src/screen.rs`, `ui/screen.js`. larp has no option for it, so the launcher moves larp's window after it appears and sets `LARP_RESOLUTION` for that run. The list of screens was checked on a PC with three; moving the real game's window is not tried yet. Release it when the maintainer has played on the second screen. Limit: larp reads HDR from the first screen only (`crates/larp-gpu/src/hdr.rs`, `EnumOutputs(0)`), so its brightness values are those of the main screen.
+   - The maintainer does not want the game library (drafted 2026-12-15). Settings profiles: proposed, not decided.
+6. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
 
 ## Now
 

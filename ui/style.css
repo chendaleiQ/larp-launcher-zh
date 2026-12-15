@@ -930,6 +930,10 @@ input.bad { border-color: var(--err); }
 .inst-rm-dir { flex: none; white-space: normal; word-break: break-all; font-size: 12.5px; }
 .inst-pick-why:empty { display: none; }
 
+.screen-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.screen-row > * { flex: 1 1 220px; min-width: 0; }
+#screen-note:empty { display: none; }
+
 /* ---------- save bar ---------- */
 .savebar {
   position: fixed;

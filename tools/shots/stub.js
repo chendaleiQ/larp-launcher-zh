@@ -917,6 +917,15 @@
     logs_follow: () => 7,
     logs_unfollow: () => null,
     perf_analyze: PERF,
+    // one screen: the choice stays hidden in the pictures; ?scene=screens shows it
+    screens: () => ({
+      screens: [
+        { id: "A", name: "Monitor", x: 0, y: 0, width: 5120, height: 1440, primary: true, hdr_on: true, sizes: ["5120x1440"], auto: "5120x1440" },
+        { id: "B", name: "TV", x: 5120, y: 0, width: 3840, height: 2160, primary: false, hdr_on: false, sizes: ["3840x2160", "2560x1440", "1920x1080", "1664x936", "1280x720"], auto: "3840x2160" },
+      ].slice(0, new URLSearchParams(location.search).get("scene") === "screens" ? 2 : 1),
+      chosen: null,
+    }),
+    screen_set: () => null,
     presentmon_state: () => ({
       enabled: false,
       installed: false,

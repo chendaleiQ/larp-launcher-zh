@@ -1335,6 +1335,7 @@ function setLang(code, store) {
   if (!app.installed) renderFreshBanner();
   if (recOpen()) renderRecDialog();
   renderNav(); // the items' tooltips
+  renderScreen(); // screen.js
   if (store) invoke("set_lang", { lang: currentLang }).catch((e) => toast(errText(e), true));
 }
 
@@ -1427,6 +1428,7 @@ async function init() {
 
   $("play").addEventListener("click", play);
   initPrepare(); // prepare.js
+  initScreen(); // screen.js
   $("save").addEventListener("click", save);
   $("discard").addEventListener("click", () => {
     ctlDiscard();

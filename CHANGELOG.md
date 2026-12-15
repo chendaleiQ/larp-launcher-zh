@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Choose the screen the game opens on** (Windows), for example the TV: Start page → Screen, shown when more than one is connected. Beside it are the resolutions that suit that screen; "automatic" takes the largest one, so an ultrawide setting is not stretched on a 16:9 TV. Your graphics settings are not changed, and HDR stays off on a screen that does not show it.
+
 ## 0.5.2
 
 - **MFG Unlocker works after installing it from the Mods page.** The launcher wrote the switch in a form larp reads as off, so larp did not load the unlocker and did not choose Streamline. An existing installation is corrected at the next start; the mod is experimental under larp, and F10 → Start → MFG Unlocker turns it off. (issue #2, thanks to @IhasPeanut)

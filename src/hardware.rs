@@ -210,6 +210,12 @@ fn windows_name(product: &str, major: u32, minor: u32, build: u32) -> String {
     }
 }
 
+/// The device names (`\\\\.\\DISPLAY1`) of the screens Windows shows in HDR.
+#[cfg(windows)]
+pub fn hdr_outputs() -> Vec<String> {
+    win::hdr_outputs()
+}
+
 #[cfg(windows)]
 mod win {
     use super::*;
@@ -247,6 +253,10 @@ mod win {
     fn wide_to_string(w: &[u16]) -> String {
         let end = w.iter().position(|&c| c == 0).unwrap_or(w.len());
         String::from_utf16_lossy(&w[..end]).trim().to_string()
+    }
+
+    pub fn hdr_outputs() -> Vec<String> {
+        adapters().iter().flat_map(|a| &a.outputs).filter(|o| o.hdr_on).map(|o| wide_to_string(&o.device)).collect()
     }
 
     fn adapters() -> Vec<Adapter> {

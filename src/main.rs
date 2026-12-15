@@ -45,6 +45,7 @@ mod perf;
 mod procs;
 mod rebar;
 mod runtimes;
+mod screen;
 mod recommend;
 mod releases;
 mod selfupdate;
@@ -2527,7 +2528,7 @@ fn start_larp(app: AppHandle, no_mods: bool, prepare: bool) -> Result<presentmon
         auto_backup_after_run(&ended_app, &ended);
         logs::after_run(&ended_app, &ended);
     };
-    let mode = launch::Mode { no_mods, prepare, frames: if prepare { None } else { frame_recorder(&st) } };
+    let mode = launch::Mode { no_mods, prepare, frames: if prepare { None } else { frame_recorder(&st) }, screen: game_screen(&st, prepare) };
     // held until the preparation is noted, so its end (on another thread) finds it
     let mut preparing = lock(&PREPARING);
     let failed_app = app.clone();
@@ -2674,6 +2675,13 @@ async fn prepare_cancel() -> Result<bool, String> {
     .await
 }
 
+/// The chosen screen for PLAY when it is connected. A preparation has nothing to look at.
+fn game_screen(st: &paths::LauncherState, prepare: bool) -> Option<(screen::Screen, Option<String>)> {
+    let choice = st.screen.as_ref().filter(|_| !prepare)?;
+    let screen = screen::chosen(Some(choice), &screen::list())?.clone();
+    Some((screen, choice.resolution.clone()))
+}
+
 /// The PresentMon exe for PLAY's recording: None while the switch is off, Err (English, for
 /// the toast) when it is on but the checked exe is missing.
 fn frame_recorder(st: &paths::LauncherState) -> Option<Result<PathBuf, String>> {
@@ -2720,6 +2728,52 @@ fn presentmon_view(st: &paths::LauncherState) -> PresentMonState {
 #[tauri::command]
 async fn presentmon_state() -> Result<PresentMonState, String> {
     blocking(|| presentmon_view(&paths::load_state())).await
+}
+
+#[derive(Serialize)]
+struct ScreenView {
+    #[serde(flatten)]
+    screen: screen::Screen,
+    /// The output sizes to pick from, the largest first.
+    sizes: Vec<String>,
+    /// The size a start uses when none is picked; settings.ini's value when it stays.
+    auto: String,
+}
+
+/// The "Screen" choice on the Start page.
+#[derive(Serialize)]
+struct Screens {
+    /// Empty on Linux.
+    screens: Vec<ScreenView>,
+    /// The stored choice, also while that screen is not connected; None: automatic.
+    chosen: Option<screen::Choice>,
+}
+
+#[tauri::command]
+async fn screens() -> Result<Screens, String> {
+    blocking(|| {
+        let (dir, _) = current();
+        let (now, all) = (launch::current_resolution(&dir), settings::resolution_choices());
+        let view = |s: screen::Screen| ScreenView {
+            sizes: screen::sizes_for(&s, &all),
+            auto: screen::resolution_for(&s, None, &now, &all).unwrap_or_else(|| now.clone()),
+            screen: s,
+        };
+        Screens { screens: screen::list().into_iter().map(view).collect(), chosen: paths::load_state().screen }
+    })
+    .await
+}
+
+/// Stores the screen the game opens on; None: automatic.
+#[tauri::command]
+async fn screen_set(choice: Option<screen::Choice>) -> Result<(), String> {
+    blocking(|| {
+        let _l = lock(&STATE_LOCK);
+        let mut st = paths::load_state();
+        st.screen = choice;
+        paths::save_state(&st).map_err(|e| e.to_string())
+    })
+    .await?
 }
 
 /// Switches the frame-time recording on: downloads the pinned PresentMon once (checked by its
@@ -4852,6 +4906,8 @@ fn main() {
             diag_default_path,
             diag_export,
             presentmon_state,
+            screens,
+            screen_set,
             presentmon_enable,
             presentmon_disable,
             issue_draft,

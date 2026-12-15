@@ -7,7 +7,11 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 1. Issue [#2](https://github.com/jonathansigg/larp-launcher/issues/2): fixed in v0.5.2 (the launcher wrote `mfg_unlocker = on`, larp accepts only `1`; `settings::repair_menu_flags` corrects old files before each start). Not tried in the game. Waiting for the reporter; close the issue when they confirm.
 2. Issue [#1](https://github.com/jonathansigg/larp-launcher/issues/1) is answered and closed: a bug of v0.4.2, fixed since v0.5.0.
 3. The self-hosted runner is online again since 2026-12-15 and works through the queued `master` runs, oldest first. On GitHub's Windows runner two tests that wait for PowerShell (`joblock::a_held_lock_survives_only_its_process`, `launch::start_reports_stderr_failure_and_logs_it`) ran into their time limits once when it was very slow; the rerun passed. Longer limits would help if it happens again.
-4. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
+4. **Open bug, shader preparation on Windows (seen 2026-12-15 with v0.5.1, larp's plugins on):** all pipelines were made and `preload done, leaving` was logged, then `vise-menu.asi` crashed (0xc0000005) while larp ended, and `larp.exe` stayed: no window, one thread, 13 GB. Stop in the launcher did not help either. `taskkill /F` answers "There is no running instance of the task" although tasklist lists the process: it has ended for Windows but a thread is stuck in it; only a restart of the PC removes it. What holds the thread is unknown.
+   - The launcher says "Game is running" in that state, also after its own restart. To do: tell such a process from a running one and say that Windows must be restarted; `procs::stop_larp` throws its result away, report it; write guards must stay on, as larp's files may still be in use.
+   - To check: whether the preparation without mods ends cleanly, and whether the 5 s of `end_hung_preparation` are involved.
+   - The window is hidden on Linux only (`linux::can_hide`); on Windows it opens. Find out whether it can be hidden there.
+5. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
 
 ## Now
 

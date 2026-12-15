@@ -20,6 +20,7 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 ## Open
 
 - **larp stays on GitHub** (its developers, 2026-12-10 and 2026-12-11; git.larpcity.xyz is a mirror and fallback). `source::DEFAULT_REPO` is GitHub again; v0.4.1 and v0.4.2 said that larp had moved. Folders made with v0.4.2 keep the mirror as their source; the Source page offers the switch.
+- **HDR on Linux:** `hdr = on` alone stays SDR, because Proton runs the game through Xwayland (play.log: `Windows display is not in HDR mode; falling back to SDR`). Reported to work in larpcity/larp#4924 with `PROTON_ENABLE_WAYLAND=1 PROTON_ENABLE_HDR=1 DXVK_HDR=1`. Next: try it, then let the launcher set these when HDR is on and the desktop is Wayland with an HDR screen (not for the invisible shader preparation).
 - **larp's Intel Arc builds** (`-arc` zips) are not listed: `releases::lines_of_tag` knows NVIDIA, AMD and Linux.
 - **Not yet tried by hand:** a real shader preparation on the invisible screen (to its end, stopped, with *Play afterwards*) and on Windows; installing a runtime from the card; Streamline under Proton; installing mods from Discover mods and from other Git sites; updating WorldSmith; VISE under Proton; restoring a backup on Linux.
 - **Linux, still missing:** the self-update, case-insensitive mod file names; a larp install without its own scripts is refused.

@@ -11,7 +11,7 @@ What is not obvious from the code. Each source file starts with a comment that d
 | Install, update, releases | `install`, `releases`, `update`, `source`, `joblock` | `source.js` |
 | Build larp from a branch | `build` | `source.js` |
 | Several installations | `installs` | `installs.js` |
-| Start the game | `launch`, `gamedir`, `gamepads` | `app.js`, `gamepads.js` |
+| Start the game, prepare shaders | `launch`, `prepare`, `gamedir`, `gamepads` | `app.js`, `prepare.js`, `gamepads.js` |
 | Settings | `settings`, `stores`, `ini`, `options`, `firststart`, `titlevalues` | `app.js`, `titlevalue.js`, `larp-settings-i18n.js` (generated) |
 | Key mapping | `controls` | `controls.js` |
 | Recommendations | `recommend` (hardware), `adapted` (learned from logs, per installation) | `recommend.js` |
@@ -20,7 +20,7 @@ What is not obvious from the code. Each source file starts with a comment that d
 | Logs and performance | `logs`, `perf`, `presentmon`, `diag` | `logs.js`, `diag.js`, `console.js` |
 | Crash, debug, issues | `crash`, `debugmode`, `issue`, `known_crashes.json` | `crash.js`, `debugmode.js` |
 | AI help | `aiagents`, `aifix`, `aihelp`, `ai/` | `aiagents.js`, `aifix.js`, `aihelp.js` |
-| PC checks | `hardware`, `pagefile`, `rebar` | `syscheck.js`, `pagefile.js`, `rebar.js` |
+| PC checks, runtimes | `hardware`, `pagefile`, `rebar`, `runtimes` | `syscheck.js`, `pagefile.js`, `rebar.js`, `runtimes.js` |
 | Linux | `linux` (start through run.sh: `launch`) | `.windows-only` in `style.css` |
 | Launcher itself | `selfupdate`, `uninstall`, `i18n`, `durable`, `paths` | `selfupdate.js`, `uninstall.js`, `i18n.js`, `langpicker.js` |
 
@@ -80,6 +80,10 @@ python -I -m unittest discover -s tools/shots -p "test_*.py"
 - **Linux, file names:** mod files are compared by their exact name there, while Wine ignores case. A `worldsmith.dll` and a `WorldSmith.dll` count as two files.
 - **Linux, gamepads:** a pad is a device with the BTN_GAMEPAD key. `js*` alone is not enough (some keyboard receivers have one), and `kbd` does not rule a pad out (an Xbox pad over Bluetooth has it).
 - **Linux, VISE:** Wine prefers its own `xinput1_4.dll` to the one beside larp.exe; `linux::dll_overrides` sets `WINEDLLOVERRIDES`.
+- **Linux, scrolling:** no `background-attachment: fixed` and no large blur behind scrolling content: without the DMA-BUF renderer WebKitGTK paints on the CPU (measured 14 fps instead of 60).
+- **larp's releases:** until v1.3.1-rc.4 one release per line (`-amd`, `-linux`), since v1.3.1 one for all. `releases::parse_releases` makes an entry per line; `BUILD.txt` names the line's own tag (`v1.4-linux-rc.1`), which counts as the same version as the release's (`v1.4-rc.1`).
+- **Runtimes:** versions and sha256 in `runtimes::RUNTIMES` are fixed. When larp ships newer ones, take them over (`cargo test -- --ignored runtimes_for_real` downloads all); until then the card says "other version", not "broken".
+- **Shader preparation:** larp's preload run (`LARP_PRELOAD=1`). The progress is the number of pipelines `being made` in play.log, every 5 s; the first few percent take most of the time, so no time left is shown until 10 %. Since v1.4 larp starts in Safe Mode after a killed run: `prepare::forget_kill` removes that marker after *Stop*.
 - **Linux, window:** WebKit's DMA-BUF renderer shows an empty window with NVIDIA's driver; `main` turns it off.
 - The old specs in `docs/superpowers/` are no longer accurate in detail.
 

@@ -101,6 +101,20 @@ static TEXTS: &[Row] = &[
         "Aucun dépôt Git public n’a été trouvé à l’adresse {repo}.",
         "Nenhum repositório Git público foi encontrado em {repo}.",
     ]),
+    ("msg.runtime_file", [
+        "{file} installiert, Prüfsumme stimmt",
+        "{file} installed, checksum matches",
+        "{file} instalado, la suma de verificación coincide",
+        "{file} installé, la somme de contrôle correspond",
+        "{file} instalado, a soma de verificação confere",
+    ]),
+    ("msg.runtime_kept", [
+        "Die bisherige {file} bleibt als {bak} erhalten",
+        "The previous {file} is kept as {bak}",
+        "El {file} anterior se conserva como {bak}",
+        "L’ancien {file} est conservé sous {bak}",
+        "O {file} anterior foi mantido como {bak}",
+    ]),
     ("msg.mod_sum_from_notes", [
         "{host} nennt selbst keine Prüfsumme – ein Mod {name} wird mit der geprüft, die der Autor in den Release-Notizen angibt",
         "{host} itself gives no checksum – {name} is checked against the one its author states in the release notes",

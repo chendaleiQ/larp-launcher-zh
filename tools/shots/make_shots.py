@@ -215,8 +215,9 @@ def save_png(img, path):
     the full RGB picture."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pal = img.quantize(colors=256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE)
-    worst = ImageChops.difference(img, pal.convert("RGB")).convert("L").getextrema()[1]
-    (pal if worst <= 6 else img).save(path, optimize=True)
+    # every channel by itself: the mean brightness hides a colour cast on the dark background
+    worst = max(hi for _, hi in ImageChops.difference(img, pal.convert("RGB")).getextrema())
+    (pal if worst <= 4 else img).save(path, optimize=True)
     return os.path.getsize(path)
 
 

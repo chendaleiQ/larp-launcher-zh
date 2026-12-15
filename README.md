@@ -2,7 +2,7 @@
 
 # larp Launcher
 
-An app for Windows and Linux that installs, updates and starts [larp](https://git.larpcity.xyz/larpcity/larp), a community project that runs a console game on PC, and manages its settings and mods. You need your own legal copy of the game; the launcher never ships or downloads game files. This is an independent community tool. It is unofficial and not affiliated with or endorsed by LarpCity or the game's publisher.
+An app for Windows and Linux that installs, updates and starts [larp](https://github.com/larpcity/larp), a community project that runs a console game on PC, and manages its settings and mods. You need your own legal copy of the game; the launcher never ships or downloads game files. This is an independent community tool. It is unofficial and not affiliated with or endorsed by LarpCity or the game's publisher.
 
 ⭐ If the launcher helps you, a star on GitHub helps others find it. And if you like, you can [buy me a coffee ☕](https://buymeacoffee.com/jonathansigg) – the launcher is and stays free.
 
@@ -34,6 +34,10 @@ Screenshots and the GIF are made from the real UI with demo data: `python tools/
 
 ## Download and install
 
+**Step by step, for Windows and Linux:** [English](docs/install/README.md) · [Deutsch](docs/install/de.md) · [Español](docs/install/es.md) · [Français](docs/install/fr.md) · [Português (Brasil)](docs/install/pt-BR.md)
+
+In short, on Windows (Linux: [below](#linux)):
+
 1. Download [`larp-launcher.exe`](https://github.com/jonathansigg/larp-launcher/releases/latest/download/larp-launcher.exe) (always the newest version; also on the [Releases page](https://github.com/jonathansigg/larp-launcher/releases), with a `.sha256` file next to it). The launcher updates itself afterwards.
 2. Run it. There is no installer; the exe is a single portable file.
 3. On first start, open **Source**, pick a version and click "Install larp". Then pick your game folder (the launcher looks for `game_scarlett_master.exe` in the usual places) and click "PLAY".
@@ -46,7 +50,7 @@ Requirements: Windows 10 or 11 (x64) with the WebView2 runtime (already on curre
 
 ## Features
 
-- **Start:** play, choose input mode, skip the intro, start once without mods ("Start without mods"). The game folder and crash help are here.
+- **Start:** play, choose input mode, skip the intro, start once without mods ("Start without mods"). The game folder and crash help are here. The arrow beside PLAY prepares the shaders first, with percent, time left and a stop button, and can start the game afterwards. A row of dots shows what is ready: game folder, runtimes, shaders, recommended settings.
 - **Source:** choose where larp comes from, for each larp folder.
   - **Release:** a finished version from GitHub, with size, release notes and a shader-cache note. Downloads are checked against size and checksum.
   - **Branch:** build a branch on your PC with git and Rust, optionally with extra branches merged in (for example fork branches). A branch that does not merge cleanly is left out with a note. You can pick Branch from the very first install; the launcher fetches the base files from the newest release and builds on top. Branch mode builds and runs the code of the repositories you choose, so only pick ones you trust.
@@ -55,7 +59,7 @@ Requirements: Windows 10 or 11 (x64) with the WebView2 runtime (already on curre
 - **Graphics & display** and **Controls:** the game's settings, in your language, split into graphics/display and controls (key mapping, mouse sensitivity, profiles). Each field shows its default and can be reset. You can edit settings before the first game start; only options that cannot be known before a first run (for example the pipeline-cache folder) stay locked until then. A recommended-settings dialog suggests values for your GPU; you tick what you want and nothing is applied until you confirm. The launcher uses the same files as larp's in-game F10 menu and never writes them while the game runs.
 - **Mods:** see below.
 - **Backup:** saves and settings as a zip, into a folder after every session, or into your own Google Drive (see below). A backup always holds `data\<title>\saves` **and** `data\<title>\storage` together, because larp needs both.
-- **System:** a check of Windows, GPU, VRAM, monitor and whether the larp package is complete. The uninstaller lives here too.
+- **System:** a check of Windows, GPU, VRAM, monitor and whether the larp package is complete. **Runtimes** compares the graphics files beside larp (Direct3D 12, AMD FidelityFX, NVIDIA DLSS) with their makers' official ones and fetches missing ones from there; SDL3 (more controllers) and NVIDIA Streamline can be added. The uninstaller lives here too.
 - **Logs:** larp's `logs\play.log` live, and after each session a performance analysis (FPS, frame-time spikes, pipeline waits, video memory) with suggestions. **Export diagnostics** writes one zip with the session's figures, PC, settings, screenshots and log for test reports; optional PresentMon frame-time recording adds every frame.
 - **Debug mode:** starts larp with its diagnostic switches and builds a debug package for bug reports, with your user and PC names removed.
 - **Updates:** one button, "Check for updates", checks larp, all installed mods and the launcher itself. The launcher can replace its own exe after you confirm; the download is checked against the `.sha256` published with the release.
@@ -106,8 +110,8 @@ On the **System** page, "Uninstall larp …" lists what larp and the launcher pu
 
 larp runs through Proton, started by its own `linux/run.sh`.
 
-1. Install [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), winetricks, and WebKitGTK 4.1 (`webkit2gtk-4.1` on Arch, `libwebkit2gtk-4.1-0` on Debian and Ubuntu, `webkit2gtk4.1` on Fedora).
-2. Download `larp-launcher-linux-x86_64.tar.gz` from the [latest release](https://github.com/jonathansigg/larp-launcher/releases/latest). When the release has none yet, [build it](#building-from-source) yourself.
+1. Install [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), winetricks, WebKitGTK 4.1 and Proton. The [guide](docs/install/README.md#linux) has the commands for Arch, Fedora, Debian and Ubuntu.
+2. Download `larp-launcher-linux-x86_64.tar.gz` from the [latest release](https://github.com/jonathansigg/larp-launcher/releases/latest).
 3. Unpack it and start `larp-launcher`.
 
 Not there yet on Linux: building a branch, updating itself, the uninstaller, frame-time recording, the page file and Resizable BAR checks.

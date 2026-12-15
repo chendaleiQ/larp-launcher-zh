@@ -113,6 +113,19 @@ pub struct Started {
     pub started_unix: u64,
     /// The frame-time recording (`presentmon`).
     pub frames: crate::presentmon::Start,
+    /// larp.exe, on Linux the run.sh that leads its process group (`procs::stop_larp`).
+    pub pid: u32,
+}
+
+/// How a start differs from a plain one.
+#[derive(Debug, Clone, Default)]
+pub struct Mode {
+    /// The start card's one-time "start without mods".
+    pub no_mods: bool,
+    /// larp's preload run: make the pipelines and end (`prepare`).
+    pub prepare: bool,
+    /// The PresentMon recording (`start_recording`).
+    pub frames: Option<Result<PathBuf, String>>,
 }
 
 /// Starts the PresentMon recording for a run of `install` (`frames`: None = off, Err = on but
@@ -151,12 +164,12 @@ pub fn unix_now() -> u64 {
 /// (every exit, before `on_failure`) and, on a non-zero exit, `on_failure` with
 /// `procs::play_failure_message`'s text in `lang`, the exit code and the start time. Err (in
 /// `lang`) when the game folder is not set or wrong, or larp cannot start; nothing is spawned
-/// then. `frames`: the PresentMon recording (`start_recording`), started right before larp so
+/// then. `mode.frames`: the PresentMon recording (`start_recording`), started right before larp so
 /// its UAC prompt comes before the game's window; declined or failed, larp starts all the same.
 /// The run is noted in `logs\launcher-last-run.json` (`diag`), its end with the exit code
 /// before `on_end`, which gets the exit code too.
 #[cfg(not(target_os = "linux"))]
-pub fn start<E, F>(lang: &str, install: &Path, no_mods: bool, frames: Option<Result<PathBuf, String>>, on_end: E, on_failure: F) -> Result<Started, String>
+pub fn start<E, F>(lang: &str, install: &Path, mode: Mode, on_end: E, on_failure: F) -> Result<Started, String>
 where
     E: FnOnce(Option<i32>) + Send + 'static,
     F: FnOnce(Failure) + Send + 'static,
@@ -165,7 +178,10 @@ where
     let launcher = crate::stores::load_launcher_options(install);
     let start_err = |e: std::io::Error| trf(lang, "err.play_start", &[("e", &e.to_string())]);
 
-    let mut env = build_env(install, &launcher, no_mods);
+    let mut env = build_env(install, &launcher, mode.no_mods);
+    if mode.prepare {
+        env.push((crate::prepare::ENV.into(), "1".into()));
+    }
     env.extend(crate::debugmode::begin(install));
     let logs = install.join("logs");
     for dir in [install.join("cache"), install.join("data"), logs.clone()] {
@@ -187,7 +203,7 @@ where
         .stderr(Stdio::piped());
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);
-    let (frames, recorder) = start_recording(install, frames);
+    let (frames, recorder) = start_recording(install, mode.frames);
     let started_unix = unix_now();
     let mut child = match cmd.spawn() {
         Ok(c) => c,
@@ -204,6 +220,7 @@ where
         _ => None,
     };
     crate::diag::note_start(install, started_unix, csv);
+    let pid = child.id();
 
     let to_log = |log: Arc<Mutex<File>>| {
         move |line: &str| {
@@ -248,7 +265,7 @@ where
             }),
         }
     });
-    Ok(Started { started_unix, frames })
+    Ok(Started { started_unix, frames, pid })
 }
 
 /// run.sh's arguments: the game, then larp's own after run.sh's `--`. run.sh adds `run` and
@@ -298,7 +315,7 @@ fn failure_lines(play_log: &str, script_log: &str, larp_ran: bool) -> Vec<String
 /// write `logs/play.log`; the script's own output goes to `logs/start.log`. Both are files, not
 /// pipes, so the game goes on when the launcher is closed. No PresentMon there.
 #[cfg(target_os = "linux")]
-pub fn start<E, F>(lang: &str, install: &Path, no_mods: bool, _frames: Option<Result<PathBuf, String>>, on_end: E, on_failure: F) -> Result<Started, String>
+pub fn start<E, F>(lang: &str, install: &Path, mode: Mode, on_end: E, on_failure: F) -> Result<Started, String>
 where
     E: FnOnce(Option<i32>) + Send + 'static,
     F: FnOnce(Failure) + Send + 'static,
@@ -326,7 +343,10 @@ where
 
     // run.sh sets the folders and DLSS/FSR paths itself
     const FOLDERS: [&str; 4] = ["LARP_CACHE_DIR", "LARP_DATA_DIR", "LARP_DLSS_PATH", "LARP_FSR_PATH"];
-    let mut env = build_env(install, &launcher, no_mods);
+    let mut env = build_env(install, &launcher, mode.no_mods);
+    if mode.prepare {
+        env.push((crate::prepare::ENV.into(), "1".into()));
+    }
     env.retain(|(k, _)| !FOLDERS.contains(&k.as_str()));
     env.extend(linux::chosen_settings(&crate::stores::read_or_empty(&crate::stores::store_path(install, crate::stores::Store::Settings)).unwrap_or_default()));
     env.extend(crate::debugmode::begin(install));
@@ -366,6 +386,7 @@ where
         .spawn()
         .map_err(start_err)?;
     crate::diag::note_start(install, started_unix, None);
+    let pid = child.id();
 
     let lang = lang.to_string();
     let ended = install.to_path_buf();
@@ -394,7 +415,7 @@ where
             }),
         }
     });
-    Ok(Started { started_unix, frames: crate::presentmon::Start::Off })
+    Ok(Started { started_unix, frames: crate::presentmon::Start::Off, pid })
 }
 
 #[cfg(test)]
@@ -548,7 +569,7 @@ mod tests {
         let (tx, rx) = std::sync::mpsc::channel();
         let before = unix_now();
         let (end_tx, end_rx) = std::sync::mpsc::channel();
-        let started = start("en", &d, false, None, move |code| end_tx.send(code).unwrap(), move |f| tx.send(f).unwrap()).unwrap();
+        let started = start("en", &d, Mode::default(), move |code| end_tx.send(code).unwrap(), move |f| tx.send(f).unwrap()).unwrap();
         assert_eq!(started.frames, crate::presentmon::Start::Off);
         let f = rx.recv_timeout(std::time::Duration::from_secs(30)).unwrap();
         // the end callback came first, also on a failed run
@@ -581,7 +602,7 @@ mod tests {
     fn start_without_game_does_not_spawn() {
         let d = fake_install("start-nogame");
         fs::write(d.join("game-dir.txt"), d.join("nope").to_string_lossy().as_bytes()).unwrap();
-        let r = start("de", &d, false, None, |_| panic!("no end callback without a spawn"), |_| panic!("no failure callback without a spawn"));
+        let r = start("de", &d, Mode::default(), |_| panic!("no end callback without a spawn"), |_| panic!("no failure callback without a spawn"));
         let e = r.unwrap_err();
         assert!(e.contains("game_scarlett_master.exe"), "{e}");
         assert!(!d.join("logs").exists(), "nothing created before the check");
@@ -610,7 +631,7 @@ mod tests {
             "printf '%s\\n' \"$@\" \"log=$LARP_LINUX_LOG\" \"trainer=$LARP_TRAINER\" \"data=${LARP_DATA_DIR:-none}\"\necho '[larp exited with code 0]' > \"$LARP_LINUX_LOG\"\n",
         );
         let (tx, rx) = std::sync::mpsc::channel();
-        start("en", &d, false, None, move |c| tx.send(c).unwrap(), |f| panic!("{f:?}")).unwrap();
+        start("en", &d, Mode::default(), move |c| tx.send(c).unwrap(), |f| panic!("{f:?}")).unwrap();
         assert_eq!(rx.recv_timeout(std::time::Duration::from_secs(30)).unwrap(), Some(0));
         let out = fs::read_to_string(d.join("logs").join("start.log")).unwrap();
         let exe = d.join("the game").join(GAME_EXE);
@@ -628,7 +649,7 @@ mod tests {
         let run = |name: &str, script: &str| {
             let d = linux_install(name, script);
             let (tx, rx) = std::sync::mpsc::channel();
-            start("en", &d, false, None, |_| {}, move |f| tx.send(f).unwrap()).unwrap();
+            start("en", &d, Mode::default(), |_| {}, move |f| tx.send(f).unwrap()).unwrap();
             let f = rx.recv_timeout(std::time::Duration::from_secs(30)).unwrap();
             let _ = fs::remove_dir_all(&d);
             f
@@ -650,7 +671,7 @@ mod tests {
     fn linux_start_needs_run_sh() {
         let d = linux_install("lin-none", "");
         fs::remove_file(d.join("linux").join("run.sh")).unwrap();
-        let e = start("en", &d, false, None, |_| {}, |_| {}).unwrap_err();
+        let e = start("en", &d, Mode::default(), |_| {}, |_| {}).unwrap_err();
         assert!(e.contains("run.sh"), "{e}");
         let _ = fs::remove_dir_all(&d);
     }

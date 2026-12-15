@@ -35,12 +35,22 @@ html, body {
 }
 
 body {
-  background:
-    radial-gradient(900px 420px at 100% -12%, rgba(255, 45, 149, 0.13), transparent 60%),
-    radial-gradient(700px 360px at -10% -4%, rgba(255, 138, 61, 0.08), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  position: relative;
+  background: none;
   min-height: 100vh;
+}
+/* The glow at the top scrolls with the page. Fixed to the window (background-attachment: fixed),
+   WebKitGTK painted the whole window anew for every scroll step: 14 fps instead of 60. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 900px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 420px at 100% -108px, rgba(255, 45, 149, 0.13), transparent 60%),
+    radial-gradient(700px 360px at -10% -36px, rgba(255, 138, 61, 0.08), transparent 60%);
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -647,6 +657,30 @@ button:disabled { cursor: not-allowed; }
 .first-start { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4; }
 /* the button's label and, below it, the start options that are on ("ohne Mods · mit Intro") */
 .play { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+/* PLAY's menu (prepare.js) */
+.play-row { position: relative; display: flex; align-items: stretch; gap: 2px; }
+.play-row .play { flex: 1; min-width: 0; }
+.play-row:has(.play-more:not(.hidden)) .play { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+.play-more { flex: none; width: 34px; border: 0; border-radius: 4px 16px 16px 4px; background: var(--accent-b); color: #fff; font-size: 13px; cursor: pointer; }
+.play-more:hover:not(:disabled) { filter: brightness(1.1); }
+.play-more:disabled { filter: grayscale(0.7) brightness(0.7); cursor: default; }
+.play-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 25; width: 290px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: var(--card-2, #1d212a); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); }
+.play-menu button { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.play-menu button .small { font-weight: 400; }
+.play-menu button:hover, .play-menu button:focus-visible { background: var(--card-3); }
+/* what PLAY needs, at a glance */
+.ready-row { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.ready { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
+.ready:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.ready::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.ready.ok::before { background: var(--ok); }
+.ready.warn::before { background: var(--warn); }
+/* the preparation while it runs */
+.prep .prep-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 0 8px; font-variant-numeric: tabular-nums; }
+.prep #prep-percent { font-size: 22px; }
+.prep .progress { flex: none; }
+.prep .prep-foot { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; }
+.prep .prep-foot .muted { flex: 1; min-width: 260px; }
 .play-sub { font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px; line-height: 1; padding: 3px 9px; border-radius: 999px; background: rgba(20, 8, 16, 0.32); }
 .play-sub:not(:has(> :not(.hidden))), .play:disabled .play-sub { display: none; }
 .play-sub > :not(.hidden) + :not(.hidden)::before { content: " \00B7  "; }
@@ -1655,6 +1689,15 @@ body.fresh .installed-only { display: none !important; }
 .rebar-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; max-width: 90ch; }
 .rebar-warn { color: #ffd79a; }
 .rebar-cvv-hint { color: #ffd79a; }
+/* Runtimes card (runtimes.js); pills and intro share the ReBAR card's classes */
+.rt-group { margin: 14px 0 4px; font-size: 13px; color: var(--text-2); }
+.rt-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rt-row { display: flex; align-items: center; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.rt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.5; }
+.rt-main > .small { max-width: 80ch; }
+.rt-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.rt-problem { color: #ffd79a; overflow-wrap: anywhere; }
+.rt-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 14px; }
 /* the page file card (pagefile.js); pills and verdict share the ReBAR card's classes */
 .pf-warning { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--warn); border-radius: 8px; background: rgba(255, 181, 71, 0.07); color: #ffd79a; font-size: 13px; line-height: 1.5; }
 .pf-why { margin: 6px 0 0; color: var(--text-2); line-height: 1.55; max-width: 90ch; }

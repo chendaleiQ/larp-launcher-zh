@@ -116,6 +116,7 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
     "how.2.d": "Öffne <strong>Quelle</strong>, wähle eine Version (oder einen Branch zum Bauen) und klicke auf Installieren. Der Launcher lädt herunter, prüft und richtet alles ein.",
     "how.3.t": "Spielordner wählen &amp; spielen",
     "how.3.d": "Der Launcher sucht deine eigene Kopie des Spiels an den üblichen Orten. Dann auf <strong>Spielen</strong>. Der allererste Start kompiliert Shader und kann 10–60 Minuten dauern – das ist normal.",
+    "how.guide": "Schritt für Schritt mit allen Befehlen, für Windows und Linux: <a href=\"https://github.com/jonathansigg/larp-launcher/blob/master/docs/install/de.md\">Installationsanleitung</a>.",
     "shots.kicker": "Screenshots",
     "shots.title": "Ein genauerer Blick",
     "shots.sub": "Dunkel, ruhig und schnell – derselbe Look wie die App selbst.",

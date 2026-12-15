@@ -108,6 +108,7 @@ function renderSysCheck() {
 
 // Re-reads what depends on the larp folder (game folder, package).
 async function refreshSysCheck() {
+  loadRuntimes(); // runtimes.js
   const [pkg, game] = await Promise.allSettled([invoke("package_check"), invoke("game_check")]);
   sys.pkg = pkg.status === "fulfilled" ? pkg.value : errText(pkg.reason);
   sys.game =

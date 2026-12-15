@@ -159,6 +159,7 @@ async function loadRecommended() {
   rec.adapted = new Map(list.filter((r) => r.adapted).map((r) => [idOf(r), { adapted: r.adapted, hardware: r.hardware ?? null }]));
   for (const [id, f] of app.fields) labelChoices(id, f.querySelector(".ctl"));
   if (typeof afxAdaptedSync === "function") afxAdaptedSync();
+  prepRefresh(); // prepare.js: the count on the Start page
 }
 
 function recOpen() {

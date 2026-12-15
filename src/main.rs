@@ -38,11 +38,13 @@ mod modhost;
 mod mods;
 mod options;
 mod pagefile;
+mod prepare;
 mod presentmon;
 mod paths;
 mod perf;
 mod procs;
 mod rebar;
+mod runtimes;
 mod recommend;
 mod releases;
 mod selfupdate;
@@ -1640,6 +1642,105 @@ async fn open_mod_link(id: String) -> Result<(), String> {
     .await?
 }
 
+// ---------------------------------------------------------------- graphics runtimes
+
+#[derive(Serialize)]
+struct RuntimeList {
+    runtimes: Vec<runtimes::Status>,
+    /// An external MFG Unlocker is where larp looks for one (installed on the Mods page).
+    mfg_unlocker: bool,
+}
+
+/// The graphics runtimes of the current larp folder, each file compared with the official one.
+#[tauri::command]
+async fn list_runtimes() -> Result<RuntimeList, String> {
+    blocking(|| {
+        let (dir, lang) = current();
+        if !paths::is_larp_dir(&dir) {
+            return Err(trf(&lang, "err.not_larp_dir", &[("p", &dir.display().to_string())]));
+        }
+        let mfg_unlocker = ["mfg/winmm.dll", "mfg/MFGUnlocker.dll", "bin/mfg/winmm.dll", "bin/mfg/MFGUnlocker.dll"].iter().any(|f| dir.join(f).is_file());
+        Ok(RuntimeList { runtimes: runtimes::list(&dir, known_vendor()), mfg_unlocker })
+    })
+    .await?
+}
+
+/// Takes the job slot for the runtime `id` (install or removal). Ok(None): a job already runs.
+async fn runtime_job(id: String) -> Result<Option<(UpdatingGuard, &'static runtimes::Runtime, PathBuf, String)>, String> {
+    let (dir, lang) = blocking(current).await?;
+    let (d, l) = (dir.clone(), lang.clone());
+    let Some(guard) = blocking(move || take_slot(&l, &d)).await?? else { return Ok(None) };
+    CANCEL.store(false, Ordering::SeqCst);
+    let (d, l) = (dir.clone(), lang.clone());
+    let rt = blocking(move || {
+        job_precheck(&l, &d, false)?;
+        runtimes::find(&id).ok_or_else(|| trf(&l, "err.mod_unknown", &[("id", &id)]))
+    })
+    .await??;
+    Ok(Some((guard, rt, dir, lang)))
+}
+
+/// Fetches the missing and different files of the runtime `id` as a job like
+/// `start_mod_install`. Ok(false): a job already runs. Refused while larp runs.
+#[tauri::command]
+async fn start_runtime_install(app: AppHandle, id: String) -> Result<bool, String> {
+    let Some((guard, rt, dir, lang)) = runtime_job(id).await? else { return Ok(false) };
+    let _ = app.emit("job-cancellable", true);
+    spawn_job(app, guard, lang.clone(), dir.clone(), move |app| {
+        let dl = paths::cache_dir().ok_or_else(|| tr(&lang, "err.state_path").to_string())?.join("dl");
+        std::fs::create_dir_all(&dl).map_err(|e| mods::write_err(&lang, &dl, &e))?;
+        let need = runtimes::status(&dir, rt, None).download;
+        install::check_download_space(&lang, &dl, &dir, need)?;
+        let hooks = runtimes::Hooks {
+            line: &|l| emit_line(app, l),
+            progress: &|done, total| {
+                let _ = app.emit("job-progress", JobProgress { done, total });
+            },
+            cancel: &CANCEL,
+            before_write: &|| {
+                if CANCEL.load(Ordering::SeqCst) {
+                    return Err(tr(&lang, "err.download_cancelled").into());
+                }
+                let _ = app.emit("job-cancellable", false);
+                if procs::larp_running_strict() {
+                    return Err(tr(&lang, "err.running").into());
+                }
+                Ok(())
+            },
+        };
+        runtimes::install(&lang, &dir, rt, &dl, &hooks)?;
+        Ok(JobOk { msg: trf(&lang, "msg.mod_installed", &[("name", rt.name), ("tag", rt.version)]), warnings: Vec::new(), commit_warning: None })
+    });
+    Ok(true)
+}
+
+/// Removes the optional runtime `id` (files that were changed are kept and reported).
+#[tauri::command]
+async fn start_runtime_delete(app: AppHandle, id: String) -> Result<bool, String> {
+    let Some((guard, rt, dir, lang)) = runtime_job(id).await? else { return Ok(false) };
+    if rt.included {
+        return Err(trf(&lang, "err.mod_unknown", &[("id", rt.id)]));
+    }
+    let _ = app.emit("job-cancellable", false);
+    spawn_job(app, guard, lang.clone(), dir.clone(), move |_| {
+        let kept = runtimes::remove(&lang, &dir, rt)?;
+        let warnings = kept.iter().map(|f| trf(&lang, "msg.mod_kept", &[("file", &format!("{}/{f}", rt.dir))])).collect();
+        Ok(JobOk { msg: trf(&lang, "msg.mod_deleted", &[("name", rt.name)]), warnings, commit_warning: None })
+    });
+    Ok(true)
+}
+
+/// Opens the fixed project page of the runtime `id` in the default browser.
+#[tauri::command]
+async fn open_runtime_link(id: String) -> Result<(), String> {
+    blocking(move || {
+        let lang = lang();
+        let rt = runtimes::find(&id).ok_or_else(|| trf(&lang, "err.unknown_link", &[("name", &id)]))?;
+        crash::open_url(rt.page).map_err(|e| trf(&lang, "err.open_chat", &[("e", &e)]))
+    })
+    .await?
+}
+
 // ---------------------------------------------------------------- launcher self-update
 
 /// The launcher check (the sidebar's "Nach Updates suchen" and the check at start): the newest
@@ -2391,48 +2492,158 @@ static LAST_CRASH: Mutex<Option<(u64, crash::CrashContext)>> = Mutex::new(None);
 /// `no_mods`: this start only, with `LARP_NO_MODS=1` (the start card's "start without mods").
 #[tauri::command]
 async fn play(app: AppHandle, no_mods: Option<bool>) -> Result<presentmon::Start, String> {
-    blocking(move || {
-        let st = paths::load_state();
-        let (dir, lang) = (larp_dir(&st), st.lang().to_string());
-        if UPDATING.load(Ordering::SeqCst) {
-            return Err(tr(&lang, "err.updating").into());
+    blocking(move || start_larp(app, no_mods.unwrap_or(false), false)).await?
+}
+
+/// PLAY and the shader preparation.
+fn start_larp(app: AppHandle, no_mods: bool, prepare: bool) -> Result<presentmon::Start, String> {
+    let st = paths::load_state();
+    let (dir, lang) = (larp_dir(&st), st.lang().to_string());
+    if UPDATING.load(Ordering::SeqCst) {
+        return Err(tr(&lang, "err.updating").into());
+    }
+    need_larp(&lang, &dir)?;
+    if joblock::held_elsewhere(&dir) {
+        return Err(tr(&lang, "err.other_launcher").into());
+    }
+    if procs::larp_running() {
+        return Err(tr(&lang, "err.running").into());
+    }
+    migrate(&dir);
+    let run = RUN.fetch_add(1, Ordering::SeqCst) + 1;
+    let install = dir.clone();
+    let ended = dir.clone();
+    let ended_app = app.clone();
+    let on_end = move |code: Option<i32>| {
+        debugmode::end(&ended);
+        if prepare::all_made(&play_log_text(&ended)) {
+            prepare::note_ready(&ended, &procs::current_build(&ended), launch::unix_now());
         }
-        need_larp(&lang, &dir)?;
-        if joblock::held_elsewhere(&dir) {
-            return Err(tr(&lang, "err.other_launcher").into());
+        if prepare {
+            end_preparation(&ended_app, &ended, code);
+            return;
         }
-        if procs::larp_running() {
-            return Err(tr(&lang, "err.running").into());
+        store_title_values(&ended);
+        auto_backup_after_run(&ended_app, &ended);
+        logs::after_run(&ended_app, &ended);
+    };
+    let mode = launch::Mode { no_mods, prepare, frames: if prepare { None } else { frame_recorder(&st) } };
+    // held until the preparation is noted, so its end (on another thread) finds it
+    let mut preparing = lock(&PREPARING);
+    let failed_app = app.clone();
+    let started = launch::start(&lang, &dir, mode, on_end, move |f: launch::Failure| {
+        // a preparation the user stopped did not fail
+        if prepare && PREPARE_STOPPED.load(Ordering::SeqCst) {
+            return;
         }
-        migrate(&dir);
-        let run = RUN.fetch_add(1, Ordering::SeqCst) + 1;
-        let install = dir.clone();
-        let ended = dir.clone();
-        let ended_app = app.clone();
-        let on_end = move |_code: Option<i32>| {
-            debugmode::end(&ended);
-            store_title_values(&ended);
-            auto_backup_after_run(&ended_app, &ended);
-            logs::after_run(&ended_app, &ended);
-        };
-        let started = launch::start(&lang, &dir, no_mods.unwrap_or(false), frame_recorder(&st), on_end, move |f: launch::Failure| {
-            let ctx = crash::capture(&install, &hardware_cached().hw, f.code, f.started_unix);
-            *LAST_CRASH.lock().unwrap_or_else(|e| e.into_inner()) = Some((run, ctx));
-            let _ = app.emit("play-failed", f.message);
-        })?;
-        // from now on larp has run from this folder (`stores::larp_has_run`)
-        if let Err(e) = stores::record_larp_start(&dir) {
-            eprintln!("larp start record: {e}");
+        let ctx = crash::capture(&install, &hardware_cached().hw, f.code, f.started_unix);
+        *LAST_CRASH.lock().unwrap_or_else(|e| e.into_inner()) = Some((run, ctx));
+        let _ = failed_app.emit("play-failed", f.message);
+    })?;
+    if prepare {
+        PREPARE_STOPPED.store(false, Ordering::SeqCst);
+        *preparing = Some(Preparation { dir: dir.clone(), pid: started.pid, started_unix: started.started_unix });
+    }
+    drop(preparing);
+    // from now on larp has run from this folder (`stores::larp_has_run`)
+    if let Err(e) = stores::record_larp_start(&dir) {
+        eprintln!("larp start record: {e}");
+    }
+    installs::note_start(&dir);
+    // started: an older run's crash is no longer the last one
+    let mut last = LAST_CRASH.lock().unwrap_or_else(|e| e.into_inner());
+    if last.as_ref().is_some_and(|(r, _)| *r != run) {
+        *last = None;
+    }
+    Ok(started.frames)
+}
+
+// ---------------------------------------------------------------- shader preparation
+
+/// The shader preparation that runs (`prepare`).
+struct Preparation {
+    dir: PathBuf,
+    pid: u32,
+    started_unix: u64,
+}
+
+static PREPARING: Mutex<Option<Preparation>> = Mutex::new(None);
+/// The user stopped the preparation that runs or ran last.
+static PREPARE_STOPPED: AtomicBool = AtomicBool::new(false);
+
+fn play_log_text(dir: &Path) -> String {
+    String::from_utf8_lossy(&std::fs::read(dir.join("logs").join("play.log")).unwrap_or_default()).into_owned()
+}
+
+/// Reports a preparation's end as `prepare-done` once larp is gone, so that PLAY can follow.
+fn end_preparation(app: &AppHandle, dir: &Path, code: Option<i32>) {
+    let stopped = PREPARE_STOPPED.load(Ordering::SeqCst);
+    for _ in 0..40 {
+        if !procs::larp_running() {
+            break;
         }
-        installs::note_start(&dir);
-        // started: an older run's crash is no longer the last one
-        let mut last = LAST_CRASH.lock().unwrap_or_else(|e| e.into_inner());
-        if last.as_ref().is_some_and(|(r, _)| *r != run) {
-            *last = None;
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    }
+    if let Some(p) = lock(&PREPARING).take() {
+        if stopped {
+            prepare::forget_kill(&paths::larp_cache_dir(dir), p.started_unix);
         }
-        Ok(started.frames)
+    }
+    let _ = app.emit("prepare-done", PrepareDone { ok: code == Some(0) && !stopped, stopped });
+}
+
+#[derive(Serialize, Clone)]
+struct PrepareDone {
+    ok: bool,
+    stopped: bool,
+}
+
+/// Starts larp's preload run: it makes the shaders and ends by itself. Refused like PLAY.
+#[tauri::command]
+async fn prepare_start(app: AppHandle, no_mods: Option<bool>) -> Result<(), String> {
+    blocking(move || start_larp(app, no_mods.unwrap_or(false), true).map(|_| ())).await?
+}
+
+#[derive(Serialize)]
+struct PrepareState {
+    /// None: no preparation runs.
+    progress: Option<prepare::Progress>,
+    /// Seconds since its start.
+    elapsed_s: u64,
+    /// The shaders of the installed larp were made before.
+    ready: bool,
+}
+
+#[tauri::command]
+async fn prepare_status() -> Result<PrepareState, String> {
+    blocking(|| {
+        let running = lock(&PREPARING).as_ref().map(|p| (p.dir.clone(), p.started_unix));
+        if let Some((dir, started)) = running {
+            let progress = Some(prepare::progress(&play_log_text(&dir)));
+            return PrepareState { progress, elapsed_s: launch::unix_now().saturating_sub(started), ready: false };
+        }
+        let (dir, _) = current();
+        let ready = prepare::is_ready(&dir, &paths::larp_cache_dir(&dir), &procs::current_build(&dir));
+        PrepareState { progress: None, elapsed_s: 0, ready }
     })
-    .await?
+    .await
+}
+
+/// Stops the preparation; what is made so far stays in larp's cache. False: none runs, or larp
+/// itself has not started yet (Proton's folder may be in the making).
+#[tauri::command]
+async fn prepare_cancel() -> Result<bool, String> {
+    blocking(|| {
+        let preparing = lock(&PREPARING);
+        let Some(p) = preparing.as_ref() else { return false };
+        if !prepare::progress(&play_log_text(&p.dir)).can_cancel {
+            return false;
+        }
+        PREPARE_STOPPED.store(true, Ordering::SeqCst);
+        procs::stop_larp(p.pid);
+        true
+    })
+    .await
 }
 
 /// The PresentMon exe for PLAY's recording: None while the switch is off, Err (English, for
@@ -4581,10 +4792,17 @@ fn main() {
             open_vise_link,
 
             play,
+            prepare_start,
+            prepare_status,
+            prepare_cancel,
             load_settings,
             save_settings,
             hardware_info,
             rebar_check,
+            list_runtimes,
+            start_runtime_install,
+            start_runtime_delete,
+            open_runtime_link,
             open_rebar_link,
             package_check,
             game_check,

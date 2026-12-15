@@ -48,7 +48,9 @@
 
   const S = {
     updating: false,
-    running: false,
+    running: q.get("scene") === "prepare",
+    // ?scene=prepare: the shaders are being prepared
+    preparing: q.get("scene") === "prepare",
     driveFiles: null,
     // ?scene=branch: the current installation builds main + extensions (the Source shot)
     branch: q.get("scene") === "branch",
@@ -180,7 +182,7 @@
   /* ---------- installations ---------- */
 
   const SOURCE_RELEASE = {
-    repo: "https://git.larpcity.xyz/larpcity/larp",
+    repo: "https://github.com/larpcity/larp",
     mode: "release",
     release_tag: "v1.3.0",
     show_test: false,
@@ -190,14 +192,14 @@
     build_dir: null,
   };
   const SOURCE_BRANCH = {
-    repo: "https://git.larpcity.xyz/larpcity/larp",
+    repo: "https://github.com/larpcity/larp",
     mode: "branch",
     release_tag: null,
     show_test: false,
     line: "nvidia",
     branch: "main",
     extras: [
-      { repo: "https://git.larpcity.xyz/larpcity/larp", branch: "feat/hdr-tonemap" },
+      { repo: "https://github.com/larpcity/larp", branch: "feat/hdr-tonemap" },
       { repo: "https://github.com/larp-community/larp", branch: "fix/stream-pool" },
     ],
     build_dir: null,
@@ -593,11 +595,11 @@
             short: "a9d03b7",
             subject: "pager: stream pool limits per card",
             commit: "a9d03b7e51c2f04d8b6a1c93e7f25d0b4c8e1f62",
-            repo: "https://git.larpcity.xyz/larpcity/larp",
+            repo: "https://github.com/larpcity/larp",
             branch: "main",
             base: "v1.3.0",
             extras: [
-              ["https://git.larpcity.xyz/larpcity/larp", "feat/hdr-tonemap", "5e7a210"],
+              ["https://github.com/larpcity/larp", "feat/hdr-tonemap", "5e7a210"],
               ["https://github.com/larp-community/larp", "fix/stream-pool", "c03f9d4"],
             ],
             wanted: null,
@@ -725,6 +727,25 @@
         return p;
       }).filter((p) => p.current !== p.rec.value),
     apply_recommendations: () => null,
+    prepare_status: () => ({
+      progress: S.preparing ? { phase: "making", done: 13655, total: 59371, percent: 23, eta_s: 100, can_cancel: true } : null,
+      elapsed_s: 92,
+      ready: !S.preparing,
+    }),
+    prepare_cancel: () => true,
+    prepare_start: () => null,
+    list_runtimes: () => ({
+      mfg_unlocker: false,
+      runtimes: [
+        { id: "d3d12", name: "Direct3D 12 Agility SDK", version: "1.620.2", dir: "bin/D3D12", state: "verified", missing: [], different: [], included: true, recommended: true, download: 0, removable: false },
+        { id: "fsr", name: "AMD FidelityFX", version: "2.4.0", dir: "bin/fsr", state: "verified", missing: [], different: [], included: true, recommended: true, download: 0, removable: false },
+        { id: "dlss", name: "NVIDIA DLSS", version: "310.9.16", dir: "bin/dlss", state: "verified", missing: [], different: [], included: true, recommended: true, download: 0, removable: false },
+        { id: "dlss-rr", name: "NVIDIA DLSS Ray Reconstruction", version: "310.9.16", dir: "bin/dlss", state: "verified", missing: [], different: [], included: true, recommended: true, download: 0, removable: false },
+        { id: "dlss-fg", name: "NVIDIA DLSS Frame Generation", version: "310.9.16", dir: "bin/dlss", state: "verified", missing: [], different: [], included: true, recommended: true, download: 0, removable: false },
+        { id: "sdl3", name: "SDL3", version: "3.4.20", dir: "bin", state: "missing", missing: ["SDL3.dll"], different: [], included: false, recommended: false, download: 1166032, removable: false },
+        { id: "streamline", name: "NVIDIA Streamline", version: "2.14.16", dir: "bin/streamline", state: "missing", missing: ["sl.interposer.dll", "sl.common.dll", "sl.dlss_g.dll", "sl.reflex.dll", "sl.pcl.dll", "nvngx_dlssg.dll"], different: [], included: false, recommended: false, download: 276016170, removable: false },
+      ],
+    }),
     rebar_check: () => ({
       detected: {
         status: "on",
@@ -971,11 +992,11 @@
     "install_prereq_with_winget", "issue_draft", "logs_mask", "logs_open_folder", "logs_save",
     "move_load_order", "move_vise_load_order", "open_backup_folder", "open_branch_page", "open_build_folder", "open_chat",
     "open_catalog_link", "open_custom_mod_link", "open_install_folder", "open_installation_folder", "open_issue",
-    "open_launcher_release", "open_mod_link", "open_prereq_link", "open_rebar_link", "open_saves_folder",
+    "open_launcher_release", "open_mod_link", "open_prereq_link", "open_rebar_link", "open_runtime_link", "open_saves_folder",
     "open_vise_link", "pagefile_apply", "pagefile_restart", "play", "presentmon_disable", "presentmon_enable", "plugin:dialog|open", "plugin:dialog|save",
     "quit_launcher", "remove_installation", "rename_installation", "save_controls", "set_auto_backup",
     "set_custom_plugin_enabled", "set_debug_mode", "set_default_installation", "set_game_dir", "set_larp_dir",
-    "set_vise_enabled", "set_vise_script_enabled", "start_mod_delete", "start_mod_install", "start_uninstall",
+    "set_vise_enabled", "set_vise_script_enabled", "start_mod_delete", "start_mod_install", "start_runtime_install", "start_runtime_delete", "start_uninstall",
     "suggest_installation", "suggest_target", "uninstall_inventory", "use_installation",
   ];
   for (const c of NULL_OK) if (!(c in H)) H[c] = () => null;

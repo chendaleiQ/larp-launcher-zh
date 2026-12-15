@@ -77,6 +77,25 @@ struct RawRelease {
     assets: Vec<RawAsset>,
 }
 
+/// The lines a release can hold builds of. Until v1.3.1-rc.4 every line had a release of its own
+/// (`v1.2.4-amd`, `v1.3.1-linux-rc.4`); since v1.3.1 one release holds the zips of all. larp's
+/// Intel Arc builds are no line of the launcher yet.
+fn lines_of_tag(tag: &str) -> Vec<Line> {
+    match line_of_tag(tag) {
+        Line::Nvidia => vec![Line::Nvidia, Line::Amd, Line::Linux],
+        own => vec![own],
+    }
+}
+
+/// The tag as the zips of a release for all lines name it for one: `v1.3.1` is `v1.3.1-amd`,
+/// `v1.4-rc.1` is `v1.4-amd-rc.1`.
+fn tag_for(tag: &str, name: &str) -> String {
+    match tag.split_once('-') {
+        Some((base, rest)) => format!("{base}-{name}-{rest}"),
+        None => format!("{tag}-{name}"),
+    }
+}
+
 /// A tag with `-linux` (`v1.3.1-linux-rc.4`) belongs to the Linux line, one with an `-amd` suffix (`v1.2.4-amd`, `v1.2.3-amd.2`) belongs to the AMD line.
 fn line_of_tag(tag: &str) -> Line {
     if tag.to_ascii_lowercase().contains("-linux") {
@@ -95,10 +114,14 @@ fn line_of_tag(tag: &str) -> Line {
 ///   (`larp-v1.2.3-windows-amd-FULL.zip`), so that form is accepted too.
 fn asset_names(tag: &str, line: Line, kind: &str) -> Vec<String> {
     match line {
-        Line::Linux => vec![format!("larp-{tag}-linux-{kind}.zip"), format!("larp-{tag}-proton-{kind}.zip")],
+        Line::Linux => vec![
+            format!("larp-{tag}-linux-{kind}.zip"),
+            format!("larp-{tag}-proton-{kind}.zip"),
+            format!("larp-{}-linux-{kind}.zip", tag_for(tag, "linux")),
+        ],
         Line::Nvidia => vec![format!("larp-{tag}-windows-{kind}.zip")],
         Line::Amd => {
-            let mut v = vec![format!("larp-{tag}-windows-amd-{kind}.zip")];
+            let mut v = vec![format!("larp-{tag}-windows-amd-{kind}.zip"), format!("larp-{}-windows-amd-{kind}.zip", tag_for(tag, "amd"))];
             if let Some(base) = tag.strip_suffix("-amd") {
                 v.push(format!("larp-{base}-windows-amd-{kind}.zip"));
             }
@@ -146,39 +169,40 @@ fn impact_from_notes(notes: &str) -> Option<CacheImpact> {
     }
 }
 
-/// Parses the API's release list. Drafts are ignored. A release without a FULL zip of its line
-/// (the old naming such as `windows-nvidia`) is dropped. Broken JSON gives an empty list.
+/// Parses the API's release list: one entry for every line a release has a FULL zip of. Drafts
+/// are ignored, as is a release without one (the old naming such as `windows-nvidia`). Broken JSON gives an empty list.
 pub fn parse_releases(json: &str) -> Vec<Release> {
     let raw: Vec<RawRelease> = serde_json::from_str(json.trim_start_matches('\u{feff}')).unwrap_or_default();
     raw.into_iter()
         .filter(|r| !r.draft)
-        .filter_map(|r| {
-            let line = line_of_tag(&r.tag_name);
-            let full = find_asset(&r.assets, &asset_names(&r.tag_name, line, "FULL"))?;
-            let update = find_asset(&r.assets, &asset_names(&r.tag_name, line, "UPDATE"));
-            let notes = r.body.unwrap_or_default();
-            Some(Release {
-                name: r.name.filter(|n| !n.trim().is_empty()).unwrap_or_else(|| r.tag_name.clone()),
-                tag: r.tag_name,
-                prerelease: r.prerelease,
-                published: r.published_at.unwrap_or_default(),
-                cache_impact: impact_from_notes(&notes),
-                notes,
-                full: Some(full),
-                update,
-                line,
-            })
+        .flat_map(|r| {
+            let of_line = |line: Line| {
+                let full = find_asset(&r.assets, &asset_names(&r.tag_name, line, "FULL"))?;
+                let notes = r.body.clone().unwrap_or_default();
+                Some(Release {
+                    name: r.name.clone().filter(|n| !n.trim().is_empty()).unwrap_or_else(|| r.tag_name.clone()),
+                    tag: r.tag_name.clone(),
+                    prerelease: r.prerelease,
+                    published: r.published_at.clone().unwrap_or_default(),
+                    cache_impact: impact_from_notes(&notes),
+                    notes,
+                    full: Some(full),
+                    update: find_asset(&r.assets, &asset_names(&r.tag_name, line, "UPDATE")),
+                    line,
+                })
+            };
+            lines_of_tag(&r.tag_name).into_iter().filter_map(of_line).collect::<Vec<_>>()
         })
         .collect()
 }
 
-/// The releases to list for `line`, newest first. AMD and Linux: all of the line (every build of
-/// theirs is a pre-release). NVIDIA: stable releases, plus pre-releases only with `show_test`.
+/// The releases to list for `line`, newest first; test builds only with `show_test`. NVIDIA's are
+/// marked as pre-releases. AMD's and Linux' own releases (`v1.2.4-amd`) were all marked so, so
+/// there only a release candidate (`rc`) is one, and it is listed while the line has nothing else.
 pub fn visible(releases: &[Release], line: Line, show_test: bool) -> Vec<&Release> {
-    let mut v: Vec<&Release> = releases
-        .iter()
-        .filter(|r| r.line == line && (line != Line::Nvidia || show_test || !r.prerelease))
-        .collect();
+    let is_test = |r: &Release| r.prerelease && (line == Line::Nvidia || !version_key(&r.tag).1);
+    let only_tests = line != Line::Nvidia && releases.iter().filter(|r| r.line == line).all(is_test);
+    let mut v: Vec<&Release> = releases.iter().filter(|r| r.line == line && (show_test || only_tests || !is_test(r))).collect();
     // by version, not date: a back-ported hotfix may be published later than a newer version.
     // Stable sort: equal versions keep the API's order.
     v.sort_by_key(|r| std::cmp::Reverse(version_key(&r.tag)));
@@ -251,9 +275,11 @@ pub fn path_cache_impact(
     }
 }
 
-/// `(numeric parts of the base version, point number of the suffix)`: `v1.2.3-amd.2` is
-/// `([1,2,3], 2)`, `v1.2.3-amd` and `v1.2.3` are `([1,2,3], 0)`. The `-amd`/`-linux` name is ignored.
-fn version_key(tag: &str) -> (Vec<u64>, u64) {
+/// `(numeric parts of the base version, final, point number of the suffix)`: `v1.2.3-amd.2` is
+/// `([1,2,3], true, 2)`, `v1.2.3-amd` and `v1.2.3` are `([1,2,3], true, 0)`, and the release
+/// candidate `v1.2.3-amd-rc.2`, older than both, is `([1,2,3], false, 2)`. The `-amd`/`-linux`
+/// name is ignored.
+fn version_key(tag: &str) -> (Vec<u64>, bool, u64) {
     let t = tag.trim().trim_start_matches(['v', 'V']);
     let (base, suffix) = match t.split_once('-') {
         Some((b, s)) => (b, s),
@@ -263,8 +289,13 @@ fn version_key(tag: &str) -> (Vec<u64>, u64) {
     while nums.len() > 1 && nums.last() == Some(&0) {
         nums.pop();
     }
+    let suffix = suffix.to_ascii_lowercase();
+    if let Some((_, n)) = suffix.split_once("rc.") {
+        let n: String = n.chars().take_while(char::is_ascii_digit).collect();
+        return (nums, false, n.parse().unwrap_or(0));
+    }
     let point = suffix.rsplit_once('.').and_then(|(_, n)| n.parse().ok()).unwrap_or(0);
-    (nums, point)
+    (nums, true, point)
 }
 
 fn cmp_versions(a: &str, b: &str) -> Ordering {
@@ -551,10 +582,10 @@ mod tests {
         assert_eq!(get(&rs, "v1.2.3-amd").full.as_ref().unwrap().name, "larp-v1.2.3-windows-amd-FULL.zip");
         assert_eq!(get(&rs, "v1.2.3-amd.2").full.as_ref().unwrap().name, "larp-v1.2.3-amd.2-windows-amd-FULL.zip");
         // Linux builds are a line of their own; old names (windows-nvidia) are dropped
-        assert!(rs.iter().all(|r| r.tag.contains("linux") == (r.line == Line::Linux)));
         assert!(rs.iter().all(|r| r.full.as_ref().unwrap().name.contains("linux") == (r.line == Line::Linux)));
         assert!(rs.iter().all(|r| !["v1.1.12", "v1.1.3", "v1.1.7"].contains(&r.tag.as_str())));
-        // v1.2.1 bundles AMD and Linux zips inside the NVIDIA release: only the NVIDIA one counts
+        // v1.2.1 bundles AMD and Linux zips inside the NVIDIA release: an entry for each line
+        assert!(rs.iter().any(|r| r.tag == "v1.2.1" && r.line == Line::Linux));
         let old = get(&rs, "v1.2.1");
         assert_eq!(old.line, Line::Nvidia);
         assert_eq!(old.full.as_ref().unwrap().name, "larp-v1.2.1-windows-FULL.zip");
@@ -626,6 +657,45 @@ mod tests {
         assert_eq!(tags, ["v1.3.1-linux-rc.4", "v1.3.1-linux-rc.3", "v1.3.0-linux-rc.1"]);
         assert_eq!(choose_package(Some("v1.3.1-linux-rc.3"), l[0], &l), Package::Update);
         assert!(visible(&rs, Line::Nvidia, true).iter().all(|r| r.tag == "v1.3.1"));
+    }
+
+    /// Since v1.3.1 one release holds the zips of every line.
+    #[test]
+    fn one_release_for_every_line() {
+        let rel = |tag: &str, pre: bool, names: &[&str]| {
+            let assets: Vec<String> = names
+                .iter()
+                .flat_map(|n| ["FULL", "UPDATE"].map(|k| format!(r#"{{"name":"{n}-{k}.zip","size":1,"browser_download_url":"u"}}"#)))
+                .collect();
+            format!(r#"{{"tag_name":"{tag}","prerelease":{pre},"assets":[{}]}}"#, assets.join(","))
+        };
+        let json = format!(
+            "[{},{},{}]",
+            rel("v1.4-rc.1", true, &["larp-v1.4-amd-rc.1-windows-amd", "larp-v1.4-arc-rc.1-windows-arc", "larp-v1.4-linux-rc.1-linux", "larp-v1.4-rc.1-windows"]),
+            rel("v1.3.1", false, &["larp-v1.3.1-amd-windows-amd", "larp-v1.3.1-arc-windows-arc", "larp-v1.3.1-linux-linux", "larp-v1.3.1-windows"]),
+            rel("v1.3.1-linux-rc.4", true, &["larp-v1.3.1-linux-rc.4-linux"]),
+        );
+        let rs = parse_releases(&json);
+        let full = |r: &Release| r.full.as_ref().unwrap().name.clone();
+        for (line, stable, test) in [
+            (Line::Nvidia, "larp-v1.3.1-windows-FULL.zip", "larp-v1.4-rc.1-windows-FULL.zip"),
+            (Line::Amd, "larp-v1.3.1-amd-windows-amd-FULL.zip", "larp-v1.4-amd-rc.1-windows-amd-FULL.zip"),
+            (Line::Linux, "larp-v1.3.1-linux-linux-FULL.zip", "larp-v1.4-linux-rc.1-linux-FULL.zip"),
+        ] {
+            // a test build only when asked for, now that the line has a stable one
+            assert_eq!(visible(&rs, line, false).iter().map(|r| full(r)).collect::<Vec<_>>(), [stable], "{line:?}");
+            assert_eq!(full(visible(&rs, line, true)[0]), test, "{line:?}");
+            assert!(visible(&rs, line, true).iter().all(|r| r.update.is_some()));
+        }
+        // the finished version is newer than its release candidates, the next one's newer still
+        let linux = visible(&rs, Line::Linux, true);
+        assert_eq!(linux.iter().map(|r| r.tag.as_str()).collect::<Vec<_>>(), ["v1.4-rc.1", "v1.3.1", "v1.3.1-linux-rc.4"]);
+        assert_eq!(newer_than("v1.3.1-linux-rc.4", &visible(&rs, Line::Linux, false)).map(|r| r.tag.as_str()), Some("v1.3.1"));
+        assert_eq!(newer_than("v1.3.1", &visible(&rs, Line::Linux, false)).map(|r| r.tag.as_str()), None);
+        // BUILD.txt names the line's own tag: the same version as the release's
+        assert_eq!(cmp_versions("v1.4-linux-rc.1", "v1.4-rc.1"), Ordering::Equal);
+        assert_eq!(installed_tag(Some("v1.4-linux-rc.1"), Some("v1.4-rc.1")).as_deref(), Some("v1.4-rc.1"));
+        assert_eq!(cmp_versions("v1.3.1-rc.3-test1", "v1.3.1-rc.4"), Ordering::Less);
     }
 
     #[cfg(not(target_os = "linux"))]
@@ -902,6 +972,6 @@ mod tests {
 
     #[test]
     fn default_repo_matches_fallback() {
-        assert_eq!(crate::source::github_owner_repo(crate::source::OFFICIAL_REPOS[1]), Some((DEFAULT_OWNER_REPO.0.into(), DEFAULT_OWNER_REPO.1.into())));
+        assert_eq!(crate::source::github_owner_repo(crate::source::DEFAULT_REPO), Some((DEFAULT_OWNER_REPO.0.into(), DEFAULT_OWNER_REPO.1.into())));
     }
 }

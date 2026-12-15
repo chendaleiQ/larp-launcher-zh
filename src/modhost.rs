@@ -331,8 +331,11 @@ pub fn source_releases(lang: &str, url: &str, refresh: bool) -> Result<(String, 
     if let (GITHUB, Some((owner, name))) = (repo.host.as_str(), repo.path.split_once('/')) {
         return crate::releases::fetch_releases(lang, owner, name, refresh);
     }
+    let mirror = repo.url().eq_ignore_ascii_case(crate::source::MIRROR_REPO);
     let json = crate::releases::fetch_list(lang, repo.label(), &format!("source-{}", cache_name(&repo)), refresh, &|| {
-        source_list(lang, &repo, &|url| ask(&repo.host, url))
+        let list = source_list(lang, &repo, &|url| ask(&repo.host, url));
+        // larp's mirror does not answer (or is blocked): GitHub has the same project's releases
+        if mirror { list.or_else(|_| Ok("[]".to_string())) } else { list }
     })?;
     if json.trim() == "[]" {
         let (owner, name) = crate::releases::DEFAULT_OWNER_REPO;

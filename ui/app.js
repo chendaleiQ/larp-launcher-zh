@@ -301,7 +301,8 @@ async function refreshState() {
     renderRunState();
     crashRunState(st.running, ended);
     // the one-time backup tip after a session while no backup exists (backup.js)
-    if (ended) backupSessionEnded();
+    if (ended && !PREP.active) backupSessionEnded();
+    if (ended) prepRefresh(); // prepare.js
     // the F10 menu writes larp's files during a session: reload them unless edits are pending
     if (ended && changedIds().length === 0 && !app.saving) loadSettings();
     if (ended && !ctlDirty() && !app.saving) loadControls();
@@ -330,7 +331,9 @@ function renderRunState() {
   setI18n($("play-label"), app.running ? "play.running" : starting ? "play.starting" : "play.button");
   const rs = $("run-status");
   rs.classList.toggle("running", app.running);
-  const status = app.running
+  const status = PREP.active
+    ? "prep.heading"
+    : app.running
     ? "run.running"
     : app.updating
       ? "job.running"
@@ -344,6 +347,8 @@ function renderRunState() {
   sourceRunState();
   instRunState();
   modsRunState();
+  runtimesRunState();
+  renderPrepare();
   renderRecButton();
   renderUninstButton();
   renderBackupButtons();
@@ -1421,6 +1426,7 @@ async function init() {
   });
 
   $("play").addEventListener("click", play);
+  initPrepare(); // prepare.js
   $("save").addEventListener("click", save);
   $("discard").addEventListener("click", () => {
     ctlDiscard();

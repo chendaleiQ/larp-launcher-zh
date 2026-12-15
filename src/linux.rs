@@ -183,18 +183,35 @@ pub fn is_larp_cmdline(cmdline: &[u8], images: &[&str]) -> bool {
     first == "bash" && args.get(1).is_some_and(|a| a.ends_with("/linux/run.sh"))
 }
 
-/// Whether larp runs; Err when /proc cannot be read.
-pub fn larp_running(images: &[&str]) -> std::io::Result<bool> {
+/// The processes of larp and its run.sh, with whether it is larp itself.
+fn larp_processes(images: &[&str]) -> std::io::Result<Vec<(i32, bool)>> {
+    let mut found = Vec::new();
     for e in std::fs::read_dir("/proc")?.flatten() {
-        if !e.file_name().to_string_lossy().bytes().all(|b| b.is_ascii_digit()) {
-            continue;
-        }
+        let Ok(pid) = e.file_name().to_string_lossy().parse::<i32>() else { continue };
         // a process that just ended has no cmdline any more
-        if std::fs::read(e.path().join("cmdline")).is_ok_and(|c| is_larp_cmdline(&c, images)) {
-            return Ok(true);
+        let Ok(c) = std::fs::read(e.path().join("cmdline")) else { continue };
+        if is_larp_cmdline(&c, images) {
+            found.push((pid, !c.starts_with(b"bash") && !c.starts_with(b"/usr/bin/bash") && !c.starts_with(b"/bin/bash")));
         }
     }
-    Ok(false)
+    Ok(found)
+}
+
+/// Whether larp runs; Err when /proc cannot be read.
+pub fn larp_running(images: &[&str]) -> std::io::Result<bool> {
+    Ok(!larp_processes(images)?.is_empty())
+}
+
+/// Ends larp.exe itself; run.sh then sees it gone and ends as after a game. False when there is
+/// none.
+pub fn kill_larp(images: &[&str]) -> bool {
+    let all = larp_processes(images).unwrap_or_default();
+    let larp: Vec<i32> = all.into_iter().filter(|(_, itself)| *itself).map(|(pid, _)| pid).collect();
+    for pid in &larp {
+        // SAFETY: plain system call; a process that is gone only gives an error.
+        unsafe { libc::kill(*pid, libc::SIGKILL) };
+    }
+    !larp.is_empty()
 }
 
 /// Kills the process group `pid` leads (a command started with `process_group(0)`).

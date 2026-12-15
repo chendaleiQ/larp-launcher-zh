@@ -1,9 +1,10 @@
 # Status
 
-Last updated: 2026-12-11. Update this file at the end of every piece of work (see [CLAUDE.md](../CLAUDE.md)).
+Last updated: 2026-12-15. Update this file at the end of every piece of work (see [CLAUDE.md](../CLAUDE.md)).
 
 ## Now
 
+- **Ready on `feat/runtimes`, not released:** larp's combined releases for AMD and Linux, GitHub as the default source, shader preparation (`src/prepare.rs`), the Runtimes card (`src/runtimes.rs`), smooth scrolling on Linux, installation guides (`docs/install/`).
 - **Latest release:** v0.4.2 (2026-12-11): new larp folders use git.larpcity.xyz. Before it v0.4.1: larp can be installed from its new home git.larpcity.xyz and other Git sites (`modhost::source_releases`, `source::OFFICIAL_REPOS`). Before it v0.4.0: Linux, Discover mods (PortWatch), mods from any Git repository, web demo.
 - **Listed by larp:** [larpcity/larp#4673](https://github.com/larpcity/larp/pull/4673) was merged on 2026-12-11. larp's `docs/setup-and-quickstart.md` section 7 describes the launcher; the README's guide table names it.
 - Also merged there: [larpcity/larp#4406](https://github.com/larpcity/larp/pull/4406) (larp logs the title's own setting values, read by `src/titlevalues.rs`) and [larpcity/larp#2668](https://github.com/larpcity/larp/pull/2668) (ultrawide cinematic bars).
@@ -18,9 +19,9 @@ Last updated: 2026-12-11. Update this file at the end of every piece of work (se
 
 ## Open
 
-- **larp has moved to git.larpcity.xyz** (Forgejo; the GitHub repository calls itself a read-only mirror; on 2026-12-11 the two `main` branches differed). It is the launcher's default for new folders since v0.4.2 (`source::DEFAULT_REPO`); existing folders keep their source. *Report a problem* still opens a GitHub issue, and a repository without releases still falls back to larpcity/larp on GitHub.
-- **larp's Intel Arc builds** (`-arc` tags) are not listed: `releases::line_of_tag` knows NVIDIA, AMD and Linux.
-- **Not yet tried by hand since 0.4.0:** installing and building larp from git.larpcity.xyz; installing mods from Discover mods and from other Git sites; updating WorldSmith; VISE under Proton; restoring a backup on Linux.
+- **larp stays on GitHub** (its developers, 2026-12-10 and 2026-12-11; git.larpcity.xyz is a mirror and fallback). `source::DEFAULT_REPO` is GitHub again; v0.4.1 and v0.4.2 said that larp had moved, and discussion #4401 still says so until the next release. Folders made with v0.4.2 keep the mirror as their source; the Source page offers the switch.
+- **larp's Intel Arc builds** (`-arc` zips) are not listed: `releases::lines_of_tag` knows NVIDIA, AMD and Linux.
+- **Not yet tried by hand:** a real shader preparation (to its end, stopped, with *Play afterwards*; Windows and Proton); installing a runtime from the card; Streamline under Proton; installing mods from Discover mods and from other Git sites; updating WorldSmith; VISE under Proton; restoring a backup on Linux.
 - **Linux, still missing:** the self-update, case-insensitive mod file names; a larp install without its own scripts is refused.
 - **PresentMon is untested on real hardware**, including the administrator prompt. Feedback goes into 0.4.x.
 - **"Game runs slightly fast" at 40 fps:** suspected `frame_rate = 40` (the game timer's least step makes parts run about 4/3 speed). 30 fps was suggested; not confirmed. If confirmed, show a hint next to the setting.

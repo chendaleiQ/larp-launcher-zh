@@ -368,15 +368,19 @@ fn a_source_on_an_unknown_site() {
     assert_eq!(source_list("en", &repo, &|_| Err("offline".into())).unwrap_err(), "offline");
 }
 
-/// The real server: `cargo test -- --ignored larps_own_server_for_real`
+/// GitHub's real list, and larp's mirror, which may be unreachable:
+/// `cargo test -- --ignored larps_releases_for_real`
 #[test]
 #[ignore = "network"]
-fn larps_own_server_for_real() {
-    let repo = larp_repo("git.larpcity.xyz");
-    let json = source_list("en", &repo, &|url| ask(&repo.host, url)).unwrap();
-    let rs = crate::releases::parse_releases(&json);
-    for r in &rs {
-        println!("{} {:?} {:?}", r.tag, r.line, r.full.as_ref().map(|a| (a.size, a.sha256.is_some())));
+fn larps_releases_for_real() {
+    for url in crate::source::OFFICIAL_REPOS {
+        let (json, fallback) = source_releases("en", url, true).unwrap();
+        println!("{url} (fallback: {fallback})");
+        let rs = crate::releases::parse_releases(&json);
+        for line in [crate::source::Line::Nvidia, crate::source::Line::Amd, crate::source::Line::Linux] {
+            let v = crate::releases::visible(&rs, line, false);
+            let first = v.first().unwrap();
+            println!("  {line:?}: {} {} of {}", first.tag, first.full.as_ref().unwrap().name, v.len());
+        }
     }
-    assert!(rs.len() > 10);
 }

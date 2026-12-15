@@ -204,6 +204,8 @@
         </div>
       </section>
 
+      <div id="ready-row" class="ready-row installed-only"></div>
+
       <section class="card hero">
         <div class="hero-main">
           <div id="inst-pick-block" class="block inst-pick hidden">
@@ -256,10 +258,18 @@
         </div>
 
         <div class="hero-play">
-          <button id="play" class="play" type="button">
-            <span id="play-label" data-i18n="play.button"></span>
-            <span class="play-sub"><span id="play-sub-no-mods" class="hidden" data-i18n="play.sub_no_mods"></span><span id="play-sub-intro" class="hidden" data-i18n="play.sub_intro"></span></span>
-          </button>
+          <div class="play-row">
+            <button id="play" class="play" type="button">
+              <span id="play-label" data-i18n="play.button"></span>
+              <span class="play-sub"><span id="play-sub-no-mods" class="hidden" data-i18n="play.sub_no_mods"></span><span id="play-sub-intro" class="hidden" data-i18n="play.sub_intro"></span></span>
+            </button>
+            <button id="play-more" class="play-more installed-only" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="play-menu" data-i18n-title="prep.menu" data-i18n-aria-label="prep.menu"><span aria-hidden="true">▾</span></button>
+            <div id="play-menu" class="play-menu hidden">
+              <button type="button" data-play="now"><span data-i18n="prep.play_now"></span><span class="muted small" data-i18n="prep.play_now_help"></span></button>
+              <button type="button" data-play="prepare-play"><span data-i18n="prep.prepare_play"></span><span class="muted small" data-i18n="prep.prepare_play_help"></span></button>
+              <button type="button" data-play="prepare"><span data-i18n="prep.prepare"></span><span class="muted small" data-i18n="prep.prepare_help"></span></button>
+            </div>
+          </div>
           <div class="start-opts" role="group" aria-labelledby="start-opts-label">
             <span id="start-opts-label" class="label" data-i18n="play.opts_label"></span>
             <label class="opt-switch installed-only" data-i18n-title="play.no_mods_help">
@@ -286,6 +296,21 @@
           </div>
           <div id="run-status" class="run-status"></div>
           <div id="first-start" class="first-start hidden" data-i18n="sys.shader_note"></div>
+        </div>
+      </section>
+
+      <!-- larp's preload run: shaders made without playing (prepare.js, src/prepare.rs) -->
+      <section id="prep" class="card prep hidden" aria-labelledby="prep-heading">
+        <div class="card-head">
+          <h2 id="prep-heading" tabindex="-1" data-i18n="prep.heading"></h2>
+          <span id="prep-phase" class="muted small" aria-live="polite"></span>
+        </div>
+        <div class="prep-row"><strong id="prep-percent"></strong><span id="prep-eta" class="muted"></span></div>
+        <div id="prep-bar" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="prep-heading"><span id="prep-fill" class="progress-fill"></span></div>
+        <div class="prep-foot">
+          <span class="muted small" data-i18n="prep.note"></span>
+          <label class="check"><input id="prep-after" type="checkbox"><span class="box" aria-hidden="true"></span><span data-i18n="prep.after"></span></label>
+          <button id="prep-cancel" class="btn" type="button" data-i18n="prep.cancel"></button>
         </div>
       </section>
 
@@ -388,7 +413,7 @@
           </div>
           <div id="src-repo-edit" class="src-inline hidden">
             <input id="src-repo" type="text" spellcheck="false" autocomplete="off" inputmode="url"
-              placeholder="https://git.larpcity.xyz/larpcity/larp" aria-labelledby="src-repo-label" aria-describedby="src-repo-msg">
+              placeholder="https://github.com/larpcity/larp" aria-labelledby="src-repo-label" aria-describedby="src-repo-msg">
             <button id="src-repo-done" class="btn ghost" type="button" data-i18n="src.repo_done"></button>
           </div>
           <div id="src-repo-msg" class="src-msg" aria-live="polite"></div>
@@ -858,6 +883,20 @@
           <ul id="sys-rows" class="sys-rows"></ul>
           <div class="sys-note" data-i18n="sys.shader_note"></div>
         </div>
+      </section>
+
+      <!-- Graphics runtimes: the official files, checked and fetched (runtimes.js, src/runtimes.rs) -->
+      <section id="runtimes" class="card runtimes hidden" aria-labelledby="runtimes-heading">
+        <div class="card-head">
+          <h2 id="runtimes-heading" data-i18n="rt.heading"></h2>
+          <span id="runtimes-pill" class="rebar-pill busy" data-i18n="rt.checking"></span>
+          <span class="spacer"></span>
+          <button id="runtimes-recheck" class="btn small-btn" type="button" data-i18n="rt.recheck"></button>
+        </div>
+        <p class="muted small rebar-intro" data-i18n="rt.intro"></p>
+        <div id="runtimes-body"></div>
+        <p id="runtimes-error" class="rebar-verdict err"></p>
+        <p class="sys-note"><span data-i18n="rt.folder"></span> <code id="runtimes-dir"></code> <button id="runtimes-open" class="link" type="button" data-i18n="src.open_folder"></button></p>
       </section>
 
       <!-- Resizable BAR: on/off, whether it can be turned on and how (rebar.js, src/rebar.rs) -->
@@ -1333,6 +1372,7 @@
   <script src="aiagents.js"></script>
   <script src="aifix.js"></script>
   <script src="syscheck.js"></script>
+  <script src="runtimes.js"></script>
   <script src="rebar.js"></script>
   <script src="pagefile.js"></script>
   <script src="controls.js"></script>
@@ -1348,6 +1388,7 @@
   <script src="selfupdate.js"></script>
   <script src="logs.js"></script>
   <script src="diag.js"></script>
+  <script src="prepare.js"></script>
   <script src="nav.js"></script>
   <script src="larp-settings-i18n.js"></script>
   <script src="setting-texts-extra.js"></script>

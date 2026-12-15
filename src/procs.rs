@@ -78,6 +78,21 @@ pub fn larp_running() -> bool {
     }
 }
 
+/// Ends the larp that `launch::start` started as `pid`.
+pub fn stop_larp(pid: u32) {
+    #[cfg(target_os = "linux")]
+    if !crate::linux::kill_larp(&LARP_IMAGES) {
+        crate::linux::kill_group(pid);
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = command("taskkill")
+        .args(["/PID", &pid.to_string(), "/T", "/F"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
 /// Whether larp runs, for the write guards (migration, save): a failed tasklist counts as
 /// running, so nothing is written when it cannot be checked.
 pub fn larp_running_strict() -> bool {

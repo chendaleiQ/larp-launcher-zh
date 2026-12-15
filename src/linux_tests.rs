@@ -174,3 +174,11 @@ fn an_invisible_screen() {
     assert_ne!(text.split('|').next(), std::env::var("DISPLAY").ok().as_deref());
     std::fs::remove_dir_all(&d).unwrap();
 }
+
+#[test]
+fn hdr_in_settings_ini() {
+    assert!(hdr_chosen("[picture]\nhdr = on\n"));
+    assert!(!hdr_chosen("[picture]\nhdr = default\n"));
+    assert!(!hdr_chosen("[layer]\nhdr = on\n"));
+    assert!(!hdr_chosen(""));
+}

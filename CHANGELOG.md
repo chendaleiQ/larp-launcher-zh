@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **HDR works on Linux** (KDE Plasma with Wayland): with HDR on in the launcher or in larp's F10 menu and on the main screen, the launcher starts the game through Wayland. Before, Proton told larp that the screen was SDR.
+
 ## 0.5.0
 
 **Highlights:** prepare the shaders before you play, check the graphics runtimes, and larp v1.3.1 for AMD and Linux.

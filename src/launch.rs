@@ -348,7 +348,12 @@ where
         env.push((crate::prepare::ENV.into(), "1".into()));
     }
     env.retain(|(k, _)| !FOLDERS.contains(&k.as_str()));
-    env.extend(linux::chosen_settings(&crate::stores::read_or_empty(&crate::stores::store_path(install, crate::stores::Store::Settings)).unwrap_or_default()));
+    let settings = crate::stores::read_or_empty(&crate::stores::store_path(install, crate::stores::Store::Settings)).unwrap_or_default();
+    env.extend(linux::chosen_settings(&settings));
+    let hdr = env.iter().any(|(k, v)| k == "LARP_HDR" && v == "1") || linux::hdr_chosen(&settings);
+    if hdr && !mode.prepare && linux::wayland_for_hdr() {
+        env.push((linux::PROTON_WAYLAND.into(), "1".into()));
+    }
     env.extend(crate::debugmode::begin(install));
     env.push(("LARP_LINUX_LOG".into(), play_log.to_string_lossy().into_owned()));
     if let Some(v) = linux::dll_overrides(&install.join("bin"), std::env::var("WINEDLLOVERRIDES").ok().as_deref()) {

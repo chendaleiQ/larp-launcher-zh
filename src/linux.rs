@@ -138,6 +138,23 @@ pub fn chosen_settings(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// Proton's switch to show the game through Wayland instead of X11. Only there Windows programs
+/// are told that a screen is in HDR mode; through X11 larp sees SDR and falls back to it.
+pub const PROTON_WAYLAND: &str = "PROTON_ENABLE_WAYLAND";
+
+/// Whether HDR is on in settings.ini (`text`): larp's F10 menu sets it there.
+pub fn hdr_chosen(text: &str) -> bool {
+    crate::ini::parse(text).iter().any(|s| s.section == "picture" && s.key == "hdr" && s.value.trim() == "on")
+}
+
+/// Whether `PROTON_WAYLAND` gives HDR here: a Wayland desktop whose main screen is in HDR mode
+/// (only KDE tells). What the user has set themself stays.
+pub fn wayland_for_hdr() -> bool {
+    std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())
+        && std::env::var_os(PROTON_WAYLAND).is_none()
+        && output_of("kscreen-doctor", &["-j"]).and_then(|j| parse_kscreen(&j)).is_some_and(|m| m.hdr_on)
+}
+
 /// System libraries a mod beside larp.exe stands in for (VISE: xinput1_4).
 const PROXY_DLLS: [&str; 8] = ["xinput1_4", "xinput1_3", "xinput9_1_0", "winmm", "version", "dinput8", "dsound", "winhttp"];
 

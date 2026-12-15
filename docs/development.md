@@ -80,6 +80,7 @@ python -I -m unittest discover -s tools/shots -p "test_*.py"
 - **Linux, file names:** mod files are compared by their exact name there, while Wine ignores case. A `worldsmith.dll` and a `WorldSmith.dll` count as two files.
 - **Linux, gamepads:** a pad is a device with the BTN_GAMEPAD key. `js*` alone is not enough (some keyboard receivers have one), and `kbd` does not rule a pad out (an Xbox pad over Bluetooth has it).
 - **Linux, VISE:** Wine prefers its own `xinput1_4.dll` to the one beside larp.exe; `linux::dll_overrides` sets `WINEDLLOVERRIDES`.
+- **Linux, HDR:** through X11 (Proton's default) DXGI reports every screen as SDR, and larp falls back (`Windows display is not in HDR mode`). `PROTON_ENABLE_WAYLAND=1` alone is enough. `DXVK_HDR=1` is not a substitute: it reports HDR for SDR screens too.
 - **Linux, scrolling:** no `background-attachment: fixed` and no large blur behind scrolling content: without the DMA-BUF renderer WebKitGTK paints on the CPU (measured 14 fps instead of 60).
 - **larp's releases:** until v1.3.1-rc.4 one release per line (`-amd`, `-linux`), since v1.3.1 one for all. `releases::parse_releases` makes an entry per line; `BUILD.txt` names the line's own tag (`v1.4-linux-rc.1`), which counts as the same version as the release's (`v1.4-rc.1`).
 - **Runtimes:** versions and sha256 in `runtimes::RUNTIMES` are fixed. When larp ships newer ones, take them over (`cargo test -- --ignored runtimes_for_real` downloads all); until then the card says "other version", not "broken".

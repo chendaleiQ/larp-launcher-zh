@@ -4,14 +4,15 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 
 ## Next session (written 2026-12-15 on Windows)
 
-1. **Not released yet:** the fix for issue [#2](https://github.com/jonathansigg/larp-launcher/issues/2) (top of `CHANGELOG.md`, "Unreleased"). The launcher wrote `mfg_unlocker = on` into `menu_style.ini`, larp accepts only `1`. New installs write `1`, `settings::repair_menu_flags` corrects old files before each start. Tests pass on Windows; not tried in the game and not built on Linux. The reporter was asked to check the next version; close the issue after that.
+1. Issue [#2](https://github.com/jonathansigg/larp-launcher/issues/2): fixed in v0.5.2 (the launcher wrote `mfg_unlocker = on`, larp accepts only `1`; `settings::repair_menu_flags` corrects old files before each start). Not tried in the game. Waiting for the reporter; close the issue when they confirm.
 2. Issue [#1](https://github.com/jonathansigg/larp-launcher/issues/1) is answered and closed: a bug of v0.4.2, fixed since v0.5.0.
-3. CI runs for `master` wait for the self-hosted runner, which was offline on 2026-12-15. The same commit passed on GitHub's runners through the tag v0.5.1, and all checks passed locally on Windows.
+3. The self-hosted runner is online again since 2026-12-15 and works through the queued `master` runs, oldest first. On GitHub's Windows runner two tests that wait for PowerShell (`joblock::a_held_lock_survives_only_its_process`, `launch::start_reports_stderr_failure_and_logs_it`) ran into their time limits once when it was very slow; the rerun passed. Longer limits would help if it happens again.
 4. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
 
 ## Now
 
-- **Latest release:** v0.5.1 (2026-12-15): HDR on Linux.
+- **Latest release:** v0.5.2 (2026-12-15): MFG Unlocker really switches on.
+- Before it v0.5.1 (2026-12-15): HDR on Linux.
 - Before it v0.5.0 (2026-12-15): larp's combined releases for AMD and Linux, GitHub as the default source, shader preparation (`src/prepare.rs`), the Runtimes card (`src/runtimes.rs`), smooth scrolling on Linux, installation guides (`docs/install/`).
 - Before it v0.4.2 (2026-12-11): new larp folders use git.larpcity.xyz. Before it v0.4.1: larp can be installed from its new home git.larpcity.xyz and other Git sites (`modhost::source_releases`, `source::OFFICIAL_REPOS`). Before it v0.4.0: Linux, Discover mods (PortWatch), mods from any Git repository, web demo.
 - **Listed by larp:** [larpcity/larp#4673](https://github.com/larpcity/larp/pull/4673) was merged on 2026-12-11. larp's `docs/setup-and-quickstart.md` section 7 describes the launcher; the README's guide table names it.
@@ -24,6 +25,8 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 ## Open
 
 - **Code signing: SignPath Foundation declined** (answer to the application of 2026-12-09): not enough public visibility yet (stars, forks, contributors, articles, independent discussions); applying again later is welcome. Before that, collect evidence: independent posts, larp's guide naming the launcher, download numbers, more stars. On 2026-12-15: 4 stars, 0 forks, about 775 downloads (592 of them v0.4.2). When a certificate comes: signing step in `release.yml`, the README's code signing policy, the notes footer in `release.yml`, and larp's guide (section 7 says "unsigned").
+  - **Plan (2026-12-15): no money for now, apply around June 2027** to [OSSign](https://ossign.org/) (free, Sweden; needs 6 months of activity, applications were suspended) and again to SignPath.
+  - Paid fallback: Certum Open Source in the cloud (49 EUR a year, individuals only). Ask first about the country of residence and the donation link, and wait for news on the attack on Certum of 3 to 6 December 2026. Microsoft Artifact Signing takes individuals from the USA and Canada only. No certificate removes the SmartScreen warning at once.
 - **larp stays on GitHub** (its developers, 2026-12-10 and 2026-12-11; git.larpcity.xyz is a mirror and fallback). `source::DEFAULT_REPO` is GitHub again; v0.4.1 and v0.4.2 said that larp had moved. Folders made with v0.4.2 keep the mirror as their source; the Source page offers the switch.
 - **HDR on Linux:** the launcher now sets `PROTON_ENABLE_WAYLAND=1` when HDR is on and the main screen is in HDR mode (`linux::wayland_for_hdr`, KDE only). A query program under GE-Proton11-17 got HDR10 for the screen with it and SDR without. Confirmed in the game (2026-12-15: `swap chain: HDR10 … active`, v1.3.1 on an RTX card). Released in v0.5.1. Not checked: mouse, full screen and Alt+Tab through Wayland, AMD cards, other desktops than KDE (the switch stays off there).
 - **larp's Intel Arc builds** (`-arc` zips) are not listed: `releases::lines_of_tag` knows NVIDIA, AMD and Linux.

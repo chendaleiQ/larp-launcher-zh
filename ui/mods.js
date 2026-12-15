@@ -707,6 +707,13 @@ function viseScriptsEl(scripts) {
   return box;
 }
 
+// A mod with data of its own can have many files: its programs first, then as many as fit.
+function shortList(files, max = 8) {
+  const program = (f) => /\.(dll|asi)$/i.test(f);
+  const list = [...files.filter(program), ...files.filter((f) => !program(f))];
+  return list.length > max ? `${list.slice(0, max).join(", ")} … (+${list.length - max})` : list.join(", ");
+}
+
 function customItem(c) {
   const li = el("li", "mod");
   li.dataset.extra = c.id;
@@ -721,7 +728,7 @@ function customItem(c) {
   head.append(el("span", "spacer"), extraStatusEl(c, status));
   li.append(head);
   if (plugin) li.append(el("div", "mod-desc", "mods.custom.vise_note"));
-  if (c.files.length) li.append(el("div", "mod-meta muted small", "mods.custom.files", { files: c.files.join(", ") }));
+  if (c.files.length) li.append(el("div", "mod-meta muted small", "mods.custom.files", { files: shortList(c.files) }));
   if (c.changed && c.changed.length) {
     const changed = plugin ? c.changed.map((f) => `bin\\plugins\\${f.replace(/\//g, "\\")}`).join(", ") : c.changed.join(", ");
     li.append(el("div", "mod-note warn small", plugin ? "mods.custom.vise_changed" : "mods.changed", { files: changed }));

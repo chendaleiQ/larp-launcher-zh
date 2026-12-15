@@ -3,11 +3,13 @@
 //! The user names a project (`modhost::parse_input`: an address, or `owner/repo` on GitHub); the
 //! launcher reads its releases (the same release code and cache as the curated mods) and offers
 //! the newest release's `.dll`, `.asi` and `.zip` assets. A zip installs every `.dll`/`.asi` at
-//! its top level; a zip without one but with a `plugins/` folder holding an `.asi` (at the top or
-//! below one common top folder) is a VISE plugin: that folder's content goes to
+//! its top level. Otherwise the folder that holds the mod counts, at the top or below one common
+//! top folder: the whole content of `mods/`, subfolders included, goes to
+//! `<larp>\mods\`, and a common top folder with the `.dll`/`.asi` directly in it counts as the top
+//! level. A `plugins/` folder holding an `.asi` is a VISE plugin: that folder's content goes to
 //! `<larp>\bin\plugins\` (VISE must be there; its own files are never written, user-changed files
 //! of the plugin stay). Every other file goes to `<larp>\mods\<name>` under the rules of the curated mods
-//! (mods.rs): a file the launcher did not write is never overwritten, what it wrote is recorded
+//! (mods.rs; a changed data or settings file stays, as with a VISE plugin): a file the launcher did not write is never overwritten, what it wrote is recorded
 //! (name + sha256, in launcher.json as a `CustomMod`), Delete removes only recorded unchanged
 //! files. A checksum comes from the asset's `digest` (GitHub's, or one
 //! the release notes state, `modhost::notes_sums`) and/or the release's SHA256SUMS(.txt);
@@ -49,7 +51,8 @@ const VISE_BUNDLED: [&str; 5] = ["hello.asi", "vise-luau.asi", "vise-menu.asi", 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ModKind {
-    /// `.dll`/`.asi` files in `<larp>\mods\` under plain names (entries without a kind).
+    /// Files in `<larp>\mods\`: `.dll`/`.asi` and, from a zip's `mods/` folder, its data (names
+    /// relative to it, with `/`). Entries without a kind are this one.
     #[default]
     Mods,
     /// A VISE plugin: the content of the zip's `plugins/` folder in `<larp>\bin\plugins\` (names
@@ -270,7 +273,7 @@ pub struct Download {
     pub kind: ModKind,
     /// (name relative to the target folder, bytes).
     pub files: Vec<(String, Vec<u8>)>,
-    /// The zip's files outside a VISE plugin's `plugins/` folder: not installed.
+    /// The zip's files outside the mod's folder (or no `.dll`/`.asi` at the top): not installed.
     pub skipped: Vec<String>,
 }
 
@@ -284,20 +287,50 @@ fn strip_ci<'a>(name: &'a str, root: &str) -> Option<&'a str> {
 /// exactly one common top folder (`<top>/plugins/`), spelled as in the zip, when it holds an
 /// `.asi` directly. None otherwise.
 pub fn vise_plugin_root(names: &[&str]) -> Option<String> {
-    let holds_asi = |root: &String| names.iter().any(|n| strip_ci(n, root).is_some_and(|r| !r.contains('/') && r.to_ascii_lowercase().ends_with(".asi")));
+    folder_root(names, PLUGINS_DIR, &|f| f.to_ascii_lowercase().ends_with(".asi"))
+}
+
+/// The `mods/` folder of a zip that is laid out like the larp folder, found as `vise_plugin_root`
+/// finds `plugins/`, when it holds a `.dll` or `.asi` directly.
+pub fn mods_root(names: &[&str]) -> Option<String> {
+    folder_root(names, MODS_DIR, &is_program)
+}
+
+/// The one folder every file of a zip is in (`<top>/`), when a `.dll` or `.asi` is directly in it
+/// and its name does not say that the files belong elsewhere (`bin/`, `plugins/`).
+fn wrapper_root(names: &[&str]) -> Option<String> {
+    let top = names.first()?.split_once('/')?.0;
+    if [crate::bundle::BIN, PLUGINS_DIR].iter().any(|d| top.eq_ignore_ascii_case(d)) {
+        return None;
+    }
+    let root = format!("{top}/");
+    let rest: Option<Vec<&str>> = names.iter().map(|n| strip_ci(n, &root)).collect();
+    rest?.iter().any(|r| !r.contains('/') && is_program(r)).then_some(root)
+}
+
+/// Whether larp (or a plugin host) loads `name`: a `.dll` or `.asi`.
+fn is_program(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    lower.ends_with(".dll") || lower.ends_with(".asi")
+}
+
+/// The folder `folder` among a zip's file `names`, at the top or below exactly one common top
+/// folder, spelled as in the zip, when it directly holds a file that `is_mod` takes.
+fn folder_root(names: &[&str], folder: &str, is_mod: &dyn Fn(&str) -> bool) -> Option<String> {
+    let holds_mod = |root: &String| names.iter().any(|n| strip_ci(n, root).is_some_and(|r| !r.contains('/') && is_mod(r)));
     let root_below = |prefix: &str| {
         names.iter().find_map(|n| {
             let (dir, _) = strip_ci(n, prefix)?.split_once('/')?;
-            dir.eq_ignore_ascii_case(PLUGINS_DIR).then(|| format!("{}{dir}/", &n[..prefix.len()]))
+            dir.eq_ignore_ascii_case(folder).then(|| format!("{}{dir}/", &n[..prefix.len()]))
         })
     };
-    if let Some(root) = root_below("").filter(holds_asi) {
+    if let Some(root) = root_below("").filter(holds_mod) {
         return Some(root);
     }
     let first = names.first()?.split_once('/')?.0;
     let one_top = names.iter().all(|n| n.split_once('/').is_some_and(|(t, _)| t.eq_ignore_ascii_case(first)));
     if one_top {
-        return root_below(&format!("{first}/")).filter(holds_asi);
+        return root_below(&format!("{first}/")).filter(holds_mod);
     }
     None
 }
@@ -313,7 +346,7 @@ fn listed_names(names: &[&str]) -> String {
     out
 }
 
-/// The skipped files of a VISE plugin zip for the log (`msg.mod_vise_plugin_skipped`).
+/// The files of a zip that are not installed, for the log (`msg.mod_vise_plugin_skipped`).
 pub fn skipped_line(lang: &str, skipped: &[String]) -> String {
     let names: Vec<&str> = skipped.iter().map(String::as_str).collect();
     trf(lang, "msg.mod_vise_plugin_skipped", &[("files", &listed_names(&names))])
@@ -321,8 +354,9 @@ pub fn skipped_line(lang: &str, skipped: &[String]) -> String {
 
 /// The files to install from the downloaded asset at `path` (named `asset_name` in the release):
 /// a `.dll`/`.asi` asset is the mod itself; a zip gives every `.dll`/`.asi` at its top level, or,
-/// without one, the content of a VISE plugin's `plugins/` folder (`vise_plugin_root`, subfolders
-/// included, everything else skipped). Err `err.mod_custom_zip_empty`, naming what is inside,
+/// without one, the content of a VISE plugin's `plugins/` folder (`vise_plugin_root`) or of its
+/// `mods/` folder (`mods_root`), subfolders included, or the `.dll`/`.asi` directly in its one top
+/// folder (`wrapper_root`); everything else is skipped. Err `err.mod_custom_zip_empty`, naming what is inside,
 /// when it is neither; `err.zip_unsafe` for a traversal or link entry, `err.mod_too_big` past the
 /// size caps. `sums`: the release's checksum list, which must list the asset with its sha256 and
 /// may list the files inside.
@@ -349,28 +383,27 @@ pub fn files_from_download(lang: &str, path: &Path, asset_name: &str, sums: Opti
     // (index, name in the zip, name in the target folder, size)
     let top: Vec<(usize, String, String, u64)> = entries
         .iter()
-        .filter(|(_, n, _)| {
-            let lower = n.to_ascii_lowercase();
-            !n.contains('/') && (lower.ends_with(".dll") || lower.ends_with(".asi"))
-        })
+        .filter(|(_, n, _)| !n.contains('/') && is_program(n))
         .map(|(i, n, s)| (*i, n.clone(), n.clone(), *s))
         .collect();
     let names: Vec<&str> = entries.iter().map(|(_, n, _)| n.as_str()).collect();
-    let (kind, chosen, skipped) = if !top.is_empty() {
-        (ModKind::Mods, top, Vec::new())
+    // every file below `root` that `takes` takes, by its name without `root`
+    let below = |root: &str, takes: &dyn Fn(&str) -> bool| -> Vec<(usize, String, String, u64)> {
+        let inside = |n: &str| strip_ci(n, root).filter(|r| !r.is_empty() && takes(r)).map(str::to_string);
+        entries.iter().filter_map(|(i, n, s)| Some((*i, n.clone(), inside(n)?, *s))).collect()
+    };
+    let (kind, chosen) = if !top.is_empty() {
+        (ModKind::Mods, top)
     } else if let Some(root) = vise_plugin_root(&names) {
-        let mut chosen = Vec::new();
-        let mut skipped = Vec::new();
-        for (i, n, s) in &entries {
-            match strip_ci(n, &root) {
-                Some(rel) if !rel.is_empty() => chosen.push((*i, n.clone(), rel.to_string(), *s)),
-                _ => skipped.push(n.clone()),
-            }
-        }
-        (ModKind::VisePlugin, chosen, skipped)
+        (ModKind::VisePlugin, below(&root, &|_| true))
+    } else if let Some(root) = mods_root(&names) {
+        (ModKind::Mods, below(&root, &|_| true))
+    } else if let Some(root) = wrapper_root(&names) {
+        (ModKind::Mods, below(&root, &|r| !r.contains('/') && is_program(r)))
     } else {
         return Err(trf(lang, "err.mod_custom_zip_empty", &[("files", &listed_names(&names))]));
     };
+    let skipped = entries.iter().filter(|(i, ..)| !chosen.iter().any(|(c, ..)| c == i)).map(|(_, n, _)| n.clone()).collect();
     let mut out: Vec<(String, Vec<u8>)> = Vec::new();
     let mut total: u64 = 0;
     for (index, zip_name, name, size) in &chosen {
@@ -405,7 +438,7 @@ pub fn files_from_download(lang: &str, path: &Path, asset_name: &str, sums: Opti
 
 /// `name` in `mods\` as the user reads it.
 pub fn shown(name: &str) -> String {
-    format!("{MODS_DIR}\\{name}")
+    format!("{MODS_DIR}\\{}", name.replace('/', "\\"))
 }
 
 /// `name` (relative to the target folder of `kind`) as the user reads it: `mods\cool.dll`,
@@ -425,18 +458,24 @@ fn target_dir(install: &Path, kind: ModKind) -> PathBuf {
     }
 }
 
-/// Whether a recorded or zipped `name` may be written for `kind`: a plain name in `mods\`; a safe
-/// relative path in `plugins\` that is not under `.disabled\` and does not end in `.new` (the
-/// staging name).
+/// Whether a recorded or zipped `name` may be written: a safe relative path that does not end in
+/// `.new` (the staging name) and, in `plugins\`, is not under `.disabled\`.
 fn name_ok(kind: ModKind, name: &str) -> bool {
-    match kind {
-        ModKind::Mods => plain_name(name),
-        ModKind::VisePlugin => {
-            crate::install::safe_rel(name)
-                && !name.split('/').next().is_some_and(|t| t.eq_ignore_ascii_case(DISABLED_DIR))
-                && !name.to_ascii_lowercase().ends_with(".new")
-        }
-    }
+    crate::install::safe_rel(name)
+        && !name.to_ascii_lowercase().ends_with(".new")
+        && !(kind == ModKind::VisePlugin && name.split('/').next().is_some_and(|t| t.eq_ignore_ascii_case(DISABLED_DIR)))
+}
+
+/// Whether the user's changes to the file `name` stay on an update, also on a repair: every file
+/// of a VISE plugin, and in `mods\` what is not a program (settings and data).
+fn keeps_changes(kind: ModKind, name: &str) -> bool {
+    kind == ModKind::VisePlugin || !is_program(name)
+}
+
+/// Whether the mod's files keep their names in the load order: a mod with data of its own may
+/// find it by the name of its `.dll` or `.asi`.
+pub fn has_data(rec: &CustomMod) -> bool {
+    rec.files.iter().any(|f| !plain_name(&f.name) || !is_program(&f.name))
 }
 
 fn join_rel(base: &Path, rel: &str) -> PathBuf {
@@ -576,7 +615,7 @@ pub struct CustomInstall<'a> {
     pub tag: &'a str,
     pub old: Option<&'a CustomMod>,
     /// The user confirmed replacing recorded files that were changed since (kept as `.bak`).
-    /// Not for a VISE plugin: its changed files always stay.
+    /// Not for a VISE plugin or a mod's data: those changed files always stay (`keeps_changes`).
     pub repair: bool,
     pub save: &'a dyn Fn(Option<&CustomMod>) -> Result<(), String>,
     /// Where the files go (`Download::kind`).
@@ -596,7 +635,7 @@ type Moved = (PathBuf, Option<PathBuf>, bool);
 /// Every target is checked first: a file there that is not recorded in `old`, or a `protected`
 /// name, is never touched (Err `err.mod_foreign_file`, also with `repair`); a recorded file that
 /// was changed since is replaced only with `repair`, kept as a free `.bak` name; a VISE plugin's
-/// changed file stays as it is (and keeps its record). A switched-off plugin stays off (its
+/// changed file, and changed data of a mod, stays as it is (and keeps its record). A switched-off plugin stays off (its
 /// `.asi` files go to `.disabled\`). Then every file is written and flushed as `<name>.new`, the
 /// record is saved, and the `.new` files are renamed into place (an existing target first set
 /// aside); a failure puts everything back and saves `old` again. Recorded files the new version
@@ -642,7 +681,7 @@ pub fn install_custom(lang: &str, install: &Path, files: &[(String, Vec<u8>)], c
                 let unchanged = sha256_file(&target).ok().as_deref() == Some(rec.sha256.as_str());
                 if unchanged {
                     plan.push((name, bytes, true, false));
-                } else if kind == ModKind::VisePlugin {
+                } else if keeps_changes(kind, name) {
                     kept.push(rec.clone());
                 } else if ci.repair {
                     plan.push((name, bytes, true, true));
@@ -754,9 +793,7 @@ pub fn install_custom(lang: &str, install: &Path, files: &[(String, Vec<u8>)], c
             if sha256_file(&p).ok().as_deref() == Some(f.sha256.as_str()) {
                 if fs::remove_file(&p).is_ok() {
                     on_line(&trf(lang, "msg.mod_removed", &[("file", &shown_in(kind, &f.name))]));
-                    if kind == ModKind::VisePlugin {
-                        remove_empty_parents(&dir, &p);
-                    }
+                    remove_empty_parents(&dir, &p);
                 }
             } else {
                 on_line(&trf(lang, "msg.mod_kept", &[("file", &shown_in(kind, &f.name))]));
@@ -768,7 +805,7 @@ pub fn install_custom(lang: &str, install: &Path, files: &[(String, Vec<u8>)], c
 
 /// Deletes the recorded files of `rec` whose sha256 still matches (a changed one is kept and
 /// reported, a missing one skipped; a switched-off plugin's `.asi` is found in `.disabled\`).
-/// Folders of a VISE plugin emptied by this go too. Nothing installed is fine (Remove from list).
+/// Subfolders emptied by this go too. Nothing installed is fine (Remove from list).
 pub fn delete_custom(lang: &str, install: &Path, rec: &CustomMod, on_line: &dyn Fn(&str)) -> Result<mods::Deleted, String> {
     let mut out = mods::Deleted::default();
     let kind = rec.kind;
@@ -800,9 +837,7 @@ pub fn delete_custom(lang: &str, install: &Path, rec: &CustomMod, on_line: &dyn 
             fs::remove_file(&p).map_err(|e| write_err(lang, &p, &e))?;
             on_line(&trf(lang, "msg.mod_removed", &[("file", &shown_in(kind, &f.name))]));
             out.removed.push(f.name.clone());
-            if kind == ModKind::VisePlugin {
-                remove_empty_parents(&dir, &p);
-            }
+            remove_empty_parents(&dir, &p);
         } else {
             out.kept.push(f.name.clone());
         }
@@ -811,13 +846,15 @@ pub fn delete_custom(lang: &str, install: &Path, rec: &CustomMod, on_line: &dyn 
 }
 
 /// The state of an own mod: installed when it has files and every recorded file exists (a
-/// switched-off plugin's `.asi` in `.disabled\`).
+/// switched-off plugin's `.asi` in `.disabled\`). Changed data of a mod in `mods\` is not named:
+/// it is the user's, and a repair would not replace it.
 pub fn custom_state(install: &Path, rec: &CustomMod) -> mods::ModState {
     let dir = target_dir(install, rec.kind);
     let present: Vec<&ModFile> = rec.files.iter().filter(|f| name_ok(rec.kind, &f.name) && is_plain_file(&current_path(&dir, rec.kind, &f.name))).collect();
     // changed files count also while another one is missing: a repair then replaces them
     let changed = present
         .iter()
+        .filter(|f| rec.kind == ModKind::VisePlugin || is_program(&f.name))
         .filter(|f| sha256_file(&current_path(&dir, rec.kind, &f.name)).ok().as_deref() != Some(f.sha256.as_str()))
         .map(|f| f.name.clone())
         .collect();

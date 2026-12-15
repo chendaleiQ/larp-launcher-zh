@@ -1459,11 +1459,11 @@ static TEXTS: &[Row] = &[
         "{asset} não está no release {tag}.",
     ]),
     ("err.mod_custom_zip_empty", [
-        "Die Zip-Datei hat auf oberster Ebene keine .dll- oder .asi-Datei. Inhalt: {files}",
-        "The zip has no .dll or .asi file at its top level. Contents: {files}",
-        "El zip no tiene ningún archivo .dll ni .asi en su nivel superior. Contenido: {files}",
-        "Le zip n’a aucun fichier .dll ou .asi à sa racine. Contenu : {files}",
-        "O zip não tem nenhum arquivo .dll ou .asi no nível superior. Conteúdo: {files}",
+        "In der Zip-Datei ist an keiner bekannten Stelle eine .dll- oder .asi-Datei (oberste Ebene, mods-Ordner oder plugins-Ordner). Inhalt: {files}",
+        "The zip has no .dll or .asi file in a known place (top level, a mods folder or a plugins folder). Contents: {files}",
+        "El zip no tiene ningún archivo .dll ni .asi en un lugar conocido (nivel superior, carpeta mods o carpeta plugins). Contenido: {files}",
+        "Le zip n’a aucun fichier .dll ou .asi à un endroit connu (racine, dossier mods ou dossier plugins). Contenu : {files}",
+        "O zip não tem nenhum arquivo .dll ou .asi em um lugar conhecido (nível superior, pasta mods ou pasta plugins). Conteúdo: {files}",
     ]),
     ("err.mod_custom_untrusted", [
         "{name} hat keine Prüfsumme und lässt sich nicht prüfen – installiert wird nur, wenn du „Ich vertraue diesem Mod“ ankreuzt.",
@@ -1515,11 +1515,11 @@ static TEXTS: &[Row] = &[
         "{name} é um plugin do VISE: o conteúdo da pasta plugins vai para bin\\plugins\\",
     ]),
     ("msg.mod_vise_plugin_skipped", [
-        "Nicht installiert (außerhalb des plugins-Ordners): {files}",
-        "Not installed (outside the plugins folder): {files}",
-        "No instalado (fuera de la carpeta plugins): {files}",
-        "Non installé (hors du dossier plugins) : {files}",
-        "Não instalado (fora da pasta plugins): {files}",
+        "Nicht installiert (gehört nicht zu den Dateien für das Spiel): {files}",
+        "Not installed (not among the files for the game): {files}",
+        "No instalado (no forma parte de los archivos para el juego): {files}",
+        "Non installé (ne fait pas partie des fichiers pour le jeu) : {files}",
+        "Não instalado (não faz parte dos arquivos para o jogo): {files}",
     ]),
 
     ("err.vise_no_release", [

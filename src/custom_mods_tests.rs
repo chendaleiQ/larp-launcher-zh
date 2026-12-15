@@ -149,11 +149,103 @@ fn a_zip_gives_every_top_level_dll_and_asi() {
 fn a_zip_with_nested_dlls_only_is_refused_with_its_contents() {
     let root = tmp("nested");
     let z = root.join("m.zip");
-    make_zip(&z, &[("Mod/a.dll", b"A"), ("Mod/readme.txt", b"r")]);
+    make_zip(&z, &[("Mod/x/a.dll", b"A"), ("Mod/readme.txt", b"r")]);
     assert_eq!(
         files_from_download("en", &z, "m.zip", None).unwrap_err(),
-        trf("en", "err.mod_custom_zip_empty", &[("files", "Mod/a.dll, Mod/readme.txt")])
+        trf("en", "err.mod_custom_zip_empty", &[("files", "Mod/readme.txt, Mod/x/a.dll")])
     );
+}
+
+/// A zip laid out like the larp folder below its own folder, as several mods ship it.
+fn voices_zip(path: &Path, top: &str, ver: &str) {
+    let entries: Vec<(String, Vec<u8>)> = [
+        ("README.txt", "copy the content of mods".to_string()),
+        ("licenses/GPL.txt", "gpl".to_string()),
+        ("mods/Voices.asi", format!("asi {ver}")),
+        ("mods/ViceHook.dll", "host".to_string()),
+        ("mods/Voices/anims.tsv", format!("anims {ver}")),
+        ("mods/Voices/service/install.bat", "echo".to_string()),
+    ]
+    .iter()
+    .map(|(n, d)| (format!("{top}{n}"), d.clone().into_bytes()))
+    .collect();
+    let borrowed: Vec<(&str, &[u8])> = entries.iter().map(|(n, d)| (n.as_str(), d.as_slice())).collect();
+    make_zip(path, &borrowed);
+}
+
+const VOICES: [&str; 4] = ["ViceHook.dll", "Voices.asi", "Voices/anims.tsv", "Voices/service/install.bat"];
+
+#[test]
+fn a_mods_folder_gives_its_whole_content() {
+    let root = tmp("modsroot");
+    for top in ["", "Voices-v1.2.0/"] {
+        let z = root.join("v.zip");
+        voices_zip(&z, top, "1");
+        let d = files_from_download("en", &z, "v.zip", None).unwrap();
+        let mut names: Vec<&str> = d.files.iter().map(|(n, _)| n.as_str()).collect();
+        names.sort();
+        assert_eq!((d.kind, names), (ModKind::Mods, VOICES.to_vec()));
+        assert_eq!(d.skipped, [format!("{top}README.txt"), format!("{top}licenses/GPL.txt")]);
+    }
+    // no program directly in mods/, or mods/ deeper than one common folder: not guessed
+    assert_eq!(mods_root(&["mods/x/a.dll", "mods/readme.txt"]), None);
+    assert_eq!(mods_root(&["a/mods/x.dll", "b/readme.txt"]), None);
+    assert_eq!(mods_root(&["a/b/mods/x.dll"]), None);
+    // a common folder with the dll directly in it counts as the top level
+    let z = root.join("w.zip");
+    make_zip(&z, &[("Cool/a.dll", b"A"), ("Cool/readme.txt", b"r"), ("Cool/src/b.dll", b"B")]);
+    let d = files_from_download("en", &z, "w.zip", None).unwrap();
+    assert_eq!((d.kind, d.files), (ModKind::Mods, bytes(&[("a.dll", "A")])));
+    assert_eq!(d.skipped, ["Cool/readme.txt", "Cool/src/b.dll"]);
+    // leaving mods/ is refused
+    let z = root.join("s.zip");
+    make_zip(&z, &[("mods/a.dll", b"A"), ("mods/../../evil.dll", b"E")]);
+    assert_eq!(files_from_download("en", &z, "s.zip", None).unwrap_err(), trf("en", "err.zip_unsafe", &[("name", "mods/../../evil.dll")]));
+}
+
+#[test]
+fn a_mod_with_data_installs_updates_and_deletes_with_its_folders() {
+    let root = tmp("modsdata");
+    let install = larp(&root);
+    let files = |ver: &str| {
+        let z = root.join("v.zip");
+        voices_zip(&z, "Voices/", ver);
+        files_from_download("en", &z, "v.zip", None).unwrap().files
+    };
+    let mods = install.join("mods");
+    let rec = install_custom("en", &install, &files("1"), &ci(None, "v1", false, &ok_save), &no_line).unwrap();
+    assert_eq!(tree(&mods), VOICES);
+    assert!(custom_state(&install, &rec).installed && has_data(&rec));
+    // a changed data file is the user's: it stays on an update and on a repair, unnamed
+    fs::write(mods.join("Voices").join("anims.tsv"), b"mine").unwrap();
+    assert!(custom_state(&install, &rec).changed.is_empty());
+    let rec = install_custom("en", &install, &files("2"), &ci(Some(&rec), "v2", true, &ok_save), &no_line).unwrap();
+    assert_eq!(fs::read(mods.join("Voices").join("anims.tsv")).unwrap(), b"mine");
+    assert_eq!(fs::read(mods.join("Voices.asi")).unwrap(), b"asi 2");
+    // a changed program is named and replaced only on a repair
+    fs::write(mods.join("Voices.asi"), b"other").unwrap();
+    assert_eq!(custom_state(&install, &rec).changed, ["Voices.asi"]);
+    assert!(install_custom("en", &install, &files("2"), &ci(Some(&rec), "v2", false, &ok_save), &no_line).is_err());
+    fs::write(mods.join("Voices.asi"), b"asi 2").unwrap();
+    // what the mod wrote itself and the user's file stay; emptied folders go
+    fs::write(mods.join("Voices.log"), b"log").unwrap();
+    let out = delete_custom("en", &install, &rec, &no_line).unwrap();
+    assert_eq!(out.kept, ["Voices/anims.tsv"]);
+    assert_eq!(tree(&mods), ["Voices.log", "Voices/anims.tsv"]);
+    assert!(!mods.join("Voices").join("service").exists() && mods.is_dir());
+}
+
+#[test]
+fn a_foreign_data_file_is_never_overwritten() {
+    let root = tmp("modsforeign");
+    let install = larp(&root);
+    let mods = install.join("mods");
+    fs::create_dir_all(mods.join("Voices")).unwrap();
+    fs::write(mods.join("Voices").join("anims.tsv"), b"mine").unwrap();
+    let files = bytes(&[("Voices.asi", "A"), ("Voices/anims.tsv", "new")]);
+    let e = install_custom("en", &install, &files, &ci(None, "v1", true, &ok_save), &no_line).unwrap_err();
+    assert_eq!(e, trf("en", "err.mod_foreign_file", &[("file", r"mods\Voices\anims.tsv")]));
+    assert_eq!(tree(&mods), ["Voices/anims.tsv"]);
 }
 
 #[test]

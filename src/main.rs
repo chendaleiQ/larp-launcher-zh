@@ -2123,9 +2123,9 @@ fn run_custom_install(
     let download = custom_mods::files_from_download(lang, &file, &asset.name, sums.as_deref())?;
     if download.kind == custom_mods::ModKind::VisePlugin {
         emit_line(app, &trf(lang, "msg.mod_vise_plugin", &[("name", repo)]));
-        if !download.skipped.is_empty() {
-            emit_line(app, &custom_mods::skipped_line(lang, &download.skipped));
-        }
+    }
+    if !download.skipped.is_empty() {
+        emit_line(app, &custom_mods::skipped_line(lang, &download.skipped));
     }
     if asset.sha256.is_none() && sums.is_none() {
         emit_line(app, &trf(lang, "msg.mod_custom_unchecked", &[("name", &asset.name)]));

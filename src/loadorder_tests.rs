@@ -183,6 +183,19 @@ fn a_failed_rename_puts_every_name_back() {
 // ---------------------------------------------------------------- state and moves
 
 #[test]
+fn a_mod_with_data_keeps_its_names_and_lists_its_programs_only() {
+    let root = tmp("data");
+    let install = larp(&root);
+    let mut st = LauncherState::default();
+    let asi = put(&install, "voices.asi", b"asi");
+    let ini = put(&install, "voices.ini", b"ini");
+    let data = ModFile { name: "voices/anims.tsv".into(), sha256: "x".into() };
+    custom_mods::set_custom(&mut st, &install, "me/voices", Some(custom("me/voices", vec![asi, ini, data])));
+    let list = managed(&st, &install, Folder::Mods);
+    assert_eq!(list.iter().map(|m| (m.name.as_str(), m.fixed)).collect::<Vec<_>>(), [("voices.asi", true)]);
+}
+
+#[test]
 fn a_move_renames_the_files_and_updates_records_and_order() {
     let root = tmp("move");
     let install = larp(&root);

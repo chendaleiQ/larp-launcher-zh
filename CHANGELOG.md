@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **More mods install with one click.** Many authors pack their zip like the larp folder, often inside one more folder (`CoolMod-1.2/mods/…`). The launcher refused those because it only looked at the top level. It now installs the whole content of the zip's `mods` folder, including data in subfolders, and finds a `.dll` or `.asi` that is directly in the zip's only folder. Files that are not for the game (readme, licences) are left out and named in the log. Updates keep data files you changed, and Delete removes what the launcher installed. Programs a mod brings along are never run; if its instructions ask for such a step, that stays with you.
+
 ## 0.5.4
 
 - **The crash help gives the NVIDIA command that fits your PC.** After a lost graphics card (0x887A0005) the launcher reads from the log how large the shader heap was and which driver profile larp.exe belongs to. It then shows the complete command with a copy button, with `--allow-existing-profile` when larp.exe is in another profile, where the usual command changes nothing. If the heap was already large enough, it says so and names other things to try. With an older larp whose log does not tell this, the general advice stays.

@@ -406,7 +406,7 @@ pub struct Managed {
     pub owner: String,
     /// The mod's name as the page shows it.
     pub title: String,
-    /// Keeps its name (`FIXED_NAMES`, `FIXED_MODS`, VISE's own plugins).
+    /// Keeps its name (`FIXED_NAMES`, `FIXED_MODS`, `custom_mods::has_data`, VISE's own plugins).
     pub fixed: bool,
 }
 
@@ -437,8 +437,9 @@ pub fn managed(st: &LauncherState, install: &Path, folder: Folder) -> Vec<Manage
         }
     }
     for c in custom_mods::customs_of(st, install).into_iter().filter(|c| c.kind == ModKind::Mods) {
-        for f in c.files.iter().filter(|f| plain_name(&f.name)) {
-            out.push(Managed { name: f.name.clone(), owner: c.id(), title: c.repo.clone(), fixed: is_fixed_name(&f.name) });
+        let data = custom_mods::has_data(&c);
+        for f in c.files.iter().filter(|f| plain_name(&f.name) && folder.loads(&f.name)) {
+            out.push(Managed { name: f.name.clone(), owner: c.id(), title: c.repo.clone(), fixed: data || is_fixed_name(&f.name) });
         }
     }
     out

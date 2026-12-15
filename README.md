@@ -77,7 +77,7 @@ The full list is in [ROADMAP.md](ROADMAP.md).
 The **Mods** page shows the mods you installed on top and **Discover mods** below it. Mods install, update and delete in one click each.
 
 - **Discover mods:** the mod directory of [PortWatch](https://portwatch-vi.xyz/mods/), a community site, with pictures, kinds and a search, joined by the mods the launcher has its own installer for: [WorldSmith Trainer VI](https://gitlab.com/WorldSmithVI/WorldSmithTrainerVI), [MFG Unlocker](https://github.com/dashdogy/MFG-Unlocker) (NVIDIA only, experimental under larp) and the [VISE](https://github.com/letilav0/VISE) script extender, which has its own on/off switch. Neither PortWatch nor the launcher reviews the mods.
-- **Any other mod:** paste the address of a public Git repository, on any site (`owner/repo` alone means GitHub). The launcher offers the `.dll`, `.asi` and `.zip` files of the newest release. Without releases it can read, it takes them from the repository itself, which needs git.
+- **Any other mod:** paste the address of a public Git repository, on any site (`owner/repo` alone means GitHub). The launcher offers the `.dll`, `.asi` and `.zip` files of the newest release. A zip may hold the mod at its top level or in a `mods` folder, with its data. Without releases it can read, it takes them from the repository itself, which needs git.
 - **Updates:** "Check for updates" on the Mods page checks each installed mod and offers "Update" per mod. Nothing is installed automatically.
 
 Safety:

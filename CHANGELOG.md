@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
+
+**Highlight:** HDR on Linux. On Windows nothing changes except a help text.
 
 - **HDR works on Linux** (KDE Plasma with Wayland): with HDR on in the launcher or in larp's F10 menu and on the main screen, the launcher starts the game through Wayland. Before, Proton told larp that the screen was SDR.
 

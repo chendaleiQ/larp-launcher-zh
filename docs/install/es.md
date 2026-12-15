@@ -99,6 +99,7 @@ En Linux, el primer inicio también configura Proton. Tarda unos minutos más y 
 - **JUGAR está en gris:** larp aún no está instalado o falta la carpeta del juego; la línea bajo el botón dice cuál de las dos cosas.
 - **Falta `larp.exe`:** probablemente lo ha quitado un antivirus. Haz clic en **Reparar larp** en **Origen** y añade la carpeta de larp a las excepciones del antivirus.
 - **Linux, «umu-run is required» o «no Steam Proton installation found»:** falta completar el paso 1 o el 2.
+- **Linux, sin HDR:** requiere KDE Plasma con Wayland. Activa el HDR de tu pantalla principal en las preferencias del sistema y también en *Gráficos y pantalla* del launcher. El registro muestra entonces `swap chain: HDR10`.
 - **Linux, la ventana no se abre:** inicia `./larp-launcher` en una terminal; indicará qué biblioteca falta.
 - **El juego se cierra:** la página de inicio muestra el código de salida y las causas conocidas. Hay más en la [guía de problemas](https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md) de larp (en inglés).
 - ¿Sigues atascado? [Abre un issue](https://github.com/jonathansigg/larp-launcher/issues).

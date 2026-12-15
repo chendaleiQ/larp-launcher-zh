@@ -13,7 +13,8 @@ T = {
         "title": "Roadmap",
         "sub": "What's done, what's being worked on, and what comes later",
         "cols": [
-            ("done", "Done", "0.5.0", [
+            ("done", "Done", "0.5.1", [
+                "HDR on Linux (KDE Plasma with Wayland)",
                 "Prepare the shaders before you play",
                 "Runtimes: check graphics files, fetch missing ones",
                 "larp's combined releases for AMD and Linux",
@@ -41,7 +42,8 @@ T = {
         "title": "Roadmap",
         "sub": "Was fertig ist, woran gearbeitet wird und was später kommt",
         "cols": [
-            ("done", "Fertig", "0.5.0", [
+            ("done", "Fertig", "0.5.1", [
+                "HDR unter Linux (KDE Plasma mit Wayland)",
                 "Shader vor dem Spielen vorbereiten",
                 "Runtimes: Grafik-Dateien prüfen, fehlende holen",
                 "larps gemeinsame Releases für AMD und Linux",

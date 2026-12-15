@@ -68,7 +68,7 @@ Requirements: Windows 10 or 11 (x64) with the WebView2 runtime (already on curre
 
 ## Roadmap
 
-![Roadmap: Done in 0.5.0, Now, Next and Later](docs/images/roadmap.svg)
+![Roadmap: Done in 0.5.1, Now, Next and Later](docs/images/roadmap.svg)
 
 The full list is in [ROADMAP.md](ROADMAP.md).
 
@@ -113,6 +113,8 @@ larp runs through Proton, started by its own `linux/run.sh`.
 1. Install [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), winetricks, WebKitGTK 4.1 and Proton. The [guide](docs/install/README.md#linux) has the commands for Arch, Fedora, Debian and Ubuntu.
 2. Download `larp-launcher-linux-x86_64.tar.gz` from the [latest release](https://github.com/jonathansigg/larp-launcher/releases/latest).
 3. Unpack it and start `larp-launcher`.
+
+**HDR** works on KDE Plasma with Wayland: switch it on for your main screen in the system settings and in the launcher (*Graphics & display*); the launcher then starts the game through Wayland.
 
 Not there yet on Linux: building a branch, updating itself, the uninstaller, frame-time recording, the page file and Resizable BAR checks.
 

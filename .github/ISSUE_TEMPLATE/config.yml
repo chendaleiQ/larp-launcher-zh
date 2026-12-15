@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/larpcity/larp/issues
     about: Crashes, rendering or performance issues of larp (not the launcher) go to the larp repository
   - name: Website & download
-    url: https://jonathansigg.github.io/larp-launcher/
+    url: https://larplauncher.app/
     about: Features, roadmap and the latest download

@@ -2,7 +2,7 @@
 
 # larp Launcher
 
-**[Website](https://jonathansigg.github.io/larp-launcher/)** · **[Download](https://github.com/jonathansigg/larp-launcher/releases/latest)** · **[Try the demo in your browser](https://jonathansigg.github.io/larp-launcher/demo/)**
+**[Website](https://larplauncher.app/)** · **[Download](https://github.com/jonathansigg/larp-launcher/releases/latest)** · **[Try the demo in your browser](https://larplauncher.app/demo/)**
 
 larp Launcher is a free, open-source launcher for Windows and Linux that installs, updates and starts [larp](https://github.com/larpcity/larp), a community project that runs a console game on PC, and manages its settings and mods. You need your own legal copy of the game; the launcher never ships or downloads game files. This is an independent community tool. It is unofficial and not affiliated with or endorsed by LarpCity or the game's publisher.
 
@@ -148,7 +148,7 @@ Windows releases are not code-signed at the moment, so Windows SmartScreen may w
 
 - Committers and reviewers: [jonathansigg](https://github.com/jonathansigg) (pull requests from others are reviewed before merging)
 - Approvers (each signing request): [jonathansigg](https://github.com/jonathansigg)
-- Privacy: see the [privacy policy](https://jonathansigg.github.io/larp-launcher/privacy.html). The launcher only contacts GitHub (updates, mods) and, if you sign in, your own Google Drive; nothing else is sent unless you ask for it.
+- Privacy: see the [privacy policy](https://larplauncher.app/privacy.html). The launcher only contacts GitHub (updates, mods) and, if you sign in, your own Google Drive; nothing else is sent unless you ask for it.
 
 ## License
 

@@ -2,21 +2,17 @@
 
 Last updated: 2026-12-15. Update this file at the end of every piece of work (see [CLAUDE.md](../CLAUDE.md)).
 
-## Next session (written 2026-12-15 on Linux, the next one is on Windows)
+## Next session (written 2026-12-15 on Windows)
 
-Nothing is unpushed. `master` is v0.5.0 plus one feature, HDR on Linux (top of `CHANGELOG.md`, "Unreleased").
-
-1. `git pull --ff-only`, then `cargo test`: the new code has not been built on Windows yet. It is Linux only, except for the HDR help text in `ui/i18n.js`.
-2. CI for `master` is queued, because it waits for the self-hosted Windows runner. Once that runs, look at the result (`gh run list`).
-3. **Undecided: release HDR as v0.5.1?** The maintainer was asked on 2026-12-15 and has not answered. Ask again; do not release unasked. The two issues below could go into the same version.
-4. Two issues without an answer, neither examined closely:
-   - [#1](https://github.com/jonathansigg/larp-launcher/issues/1) (v0.4.2): 1.3.1-rc.4 is shown as newer than 1.3.1. `releases::version_key` ranks a final version above its candidates, so first see whether v0.5.0 still does it, and where (list, update notice or installed version).
-   - [#2](https://github.com/jonathansigg/larp-launcher/issues/2) (v0.4.2, larp v1.3.0): with MFG Unlocker on, larp does not choose Streamline; with `LARP_MFG_UNLOCKER=1` it does. The launcher drops inherited `LARP_*` and does not set this one. The reporter proposes to pass it on in `src/launch.rs` when `mfg_unlocker` is on in `menu_style.ini`, and asks what "Start without mods" should do. A patch is attached as a zip: untrusted, read it only, run nothing from it.
-5. To try by hand on Windows with v0.5.0: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
+1. Issue [#2](https://github.com/jonathansigg/larp-launcher/issues/2) (v0.4.2, larp v1.3.0), open: with MFG Unlocker on, larp does not choose Streamline; with `LARP_MFG_UNLOCKER=1` it does. The launcher drops inherited `LARP_*` and does not set this one. Proposal: pass it on in `src/launch.rs` when `mfg_unlocker` is on in `menu_style.ini`; decide what "Start without mods" does. A patch is attached as a zip: untrusted, read it only, run nothing from it.
+2. Issue [#1](https://github.com/jonathansigg/larp-launcher/issues/1) (v0.4.2), not answered: 1.3.1-rc.4 shown as newer than 1.3.1. Should be fixed since v0.5.0 (changelog; test in `src/releases.rs`). Answer and close.
+3. CI runs for `master` wait for the self-hosted runner, which was offline on 2026-12-15. The same commit passed on GitHub's runners through the tag v0.5.1, and all checks passed locally on Windows.
+4. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
 
 ## Now
 
-- **Latest release:** v0.5.0 (2026-12-15): larp's combined releases for AMD and Linux, GitHub as the default source, shader preparation (`src/prepare.rs`), the Runtimes card (`src/runtimes.rs`), smooth scrolling on Linux, installation guides (`docs/install/`).
+- **Latest release:** v0.5.1 (2026-12-15): HDR on Linux.
+- Before it v0.5.0 (2026-12-15): larp's combined releases for AMD and Linux, GitHub as the default source, shader preparation (`src/prepare.rs`), the Runtimes card (`src/runtimes.rs`), smooth scrolling on Linux, installation guides (`docs/install/`).
 - Before it v0.4.2 (2026-12-11): new larp folders use git.larpcity.xyz. Before it v0.4.1: larp can be installed from its new home git.larpcity.xyz and other Git sites (`modhost::source_releases`, `source::OFFICIAL_REPOS`). Before it v0.4.0: Linux, Discover mods (PortWatch), mods from any Git repository, web demo.
 - **Listed by larp:** [larpcity/larp#4673](https://github.com/larpcity/larp/pull/4673) was merged on 2026-12-11. larp's `docs/setup-and-quickstart.md` section 7 describes the launcher; the README's guide table names it.
 - Also merged there: [larpcity/larp#4406](https://github.com/larpcity/larp/pull/4406) (larp logs the title's own setting values, read by `src/titlevalues.rs`) and [larpcity/larp#2668](https://github.com/larpcity/larp/pull/2668) (ultrawide cinematic bars).
@@ -32,7 +28,7 @@ Nothing is unpushed. `master` is v0.5.0 plus one feature, HDR on Linux (top of `
 ## Open
 
 - **larp stays on GitHub** (its developers, 2026-12-10 and 2026-12-11; git.larpcity.xyz is a mirror and fallback). `source::DEFAULT_REPO` is GitHub again; v0.4.1 and v0.4.2 said that larp had moved. Folders made with v0.4.2 keep the mirror as their source; the Source page offers the switch.
-- **HDR on Linux:** the launcher now sets `PROTON_ENABLE_WAYLAND=1` when HDR is on and the main screen is in HDR mode (`linux::wayland_for_hdr`, KDE only). A query program under GE-Proton11-17 got HDR10 for the screen with it and SDR without. Confirmed in the game (2026-12-15: `swap chain: HDR10 … active`, v1.3.1 on an RTX card). Not released yet. Not checked: mouse, full screen and Alt+Tab through Wayland, AMD cards, other desktops than KDE (the switch stays off there).
+- **HDR on Linux:** the launcher now sets `PROTON_ENABLE_WAYLAND=1` when HDR is on and the main screen is in HDR mode (`linux::wayland_for_hdr`, KDE only). A query program under GE-Proton11-17 got HDR10 for the screen with it and SDR without. Confirmed in the game (2026-12-15: `swap chain: HDR10 … active`, v1.3.1 on an RTX card). Released in v0.5.1. Not checked: mouse, full screen and Alt+Tab through Wayland, AMD cards, other desktops than KDE (the switch stays off there).
 - **larp's Intel Arc builds** (`-arc` zips) are not listed: `releases::lines_of_tag` knows NVIDIA, AMD and Linux.
 - **Not yet tried by hand:** a real shader preparation on the invisible screen (to its end, stopped, with *Play afterwards*) and on Windows; installing a runtime from the card; Streamline under Proton; installing mods from Discover mods and from other Git sites; updating WorldSmith; VISE under Proton; restoring a backup on Linux.
 - **Linux, still missing:** the self-update, case-insensitive mod file names; a larp install without its own scripts is refused.

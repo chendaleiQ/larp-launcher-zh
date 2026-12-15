@@ -1,12 +1,13 @@
 # Roadmap
 
-![larp Launcher roadmap: Done in 0.5.1, Now, Next and Later](docs/images/roadmap.svg)
+![larp Launcher roadmap: Done in 0.5.2, Now, Next and Later](docs/images/roadmap.svg)
 
 What is planned for larp Launcher. Plans can change; nothing here is a promise or a date. larp Launcher is an unofficial community tool, not affiliated with or endorsed by LarpCity or the game's publisher.
 
-## Done in 0.5.0 and 0.5.1
+## Done in 0.5.0 to 0.5.2
 
 - [x] **HDR on Linux** (KDE Plasma with Wayland)
+- [x] **MFG Unlocker** from the Mods page really switches on
 - [x] **Prepare the shaders** before you play, with percent and time left
 - [x] **Runtimes**: check the graphics files beside larp and fetch missing ones
 - [x] larp's combined releases (v1.3.1 and newer) for AMD and Linux

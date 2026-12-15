@@ -182,9 +182,10 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
   var ROADMAP = [
     { status: "done",
       pill: { en: "Done", de: "Fertig" },
-      title: { en: "Released in 0.5.0 and 0.5.1", de: "Erschienen in 0.5.0 und 0.5.1" },
+      title: { en: "Released in 0.5.0 to 0.5.2", de: "Erschienen in 0.5.0 bis 0.5.2" },
       items: [
         { en: "<strong>HDR on Linux</strong> (KDE Plasma with Wayland)", de: "<strong>HDR unter Linux</strong> (KDE Plasma mit Wayland)" },
+        { en: "<strong>MFG Unlocker</strong> from the Mods page really switches on", de: "<strong>MFG Unlocker</strong> von der Mods-Seite wird wirklich eingeschaltet" },
         { en: "<strong>Prepare the shaders</strong> before you play, with percent and time left", de: "<strong>Shader vorbereiten</strong> vor dem Spielen, mit Prozent und Restzeit" },
         { en: "<strong>Runtimes</strong>: check the graphics files beside larp and fetch missing ones", de: "<strong>Runtimes</strong>: die Grafik-Dateien neben larp prüfen und fehlende holen" },
         { en: "larp's combined releases (v1.3.1 and newer) for AMD and Linux", de: "larps gemeinsame Releases (ab v1.3.1) für AMD und Linux" },

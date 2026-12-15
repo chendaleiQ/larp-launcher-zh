@@ -13,8 +13,9 @@ T = {
         "title": "Roadmap",
         "sub": "What's done, what's being worked on, and what comes later",
         "cols": [
-            ("done", "Done", "0.5.1", [
+            ("done", "Done", "0.5.2", [
                 "HDR on Linux (KDE Plasma with Wayland)",
+                "MFG Unlocker from the Mods page really switches on",
                 "Prepare the shaders before you play",
                 "Runtimes: check graphics files, fetch missing ones",
                 "larp's combined releases for AMD and Linux",
@@ -42,8 +43,9 @@ T = {
         "title": "Roadmap",
         "sub": "Was fertig ist, woran gearbeitet wird und was später kommt",
         "cols": [
-            ("done", "Fertig", "0.5.1", [
+            ("done", "Fertig", "0.5.2", [
                 "HDR unter Linux (KDE Plasma mit Wayland)",
+                "MFG Unlocker von der Mods-Seite wird wirklich aktiv",
                 "Shader vor dem Spielen vorbereiten",
                 "Runtimes: Grafik-Dateien prüfen, fehlende holen",
                 "larps gemeinsame Releases für AMD und Linux",

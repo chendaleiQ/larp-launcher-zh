@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.5
 
 - **More mods install with one click.** Many authors pack their zip like the larp folder, often inside one more folder (`CoolMod-1.2/mods/…`). The launcher refused those because it only looked at the top level. It now installs the whole content of the zip's `mods` folder, including data in subfolders, and finds a `.dll` or `.asi` that is directly in the zip's only folder. Files that are not for the game (readme, licences) are left out and named in the log. Updates keep data files you changed, and Delete removes what the launcher installed. Programs a mod brings along are never run; if its instructions ask for such a step, that stays with you.
 

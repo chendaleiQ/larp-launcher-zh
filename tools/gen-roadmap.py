@@ -13,7 +13,8 @@ T = {
         "title": "Roadmap",
         "sub": "What's done, what's being worked on, and what comes later",
         "cols": [
-            ("done", "Done", "0.5.4", [
+            ("done", "Done", "0.5.5", [
+                "More mods install with one click",
                 "Crash help: the NVIDIA command that fits your PC",
                 "Choose the screen the game opens on (Windows)",
                 "HDR on Linux (KDE Plasma with Wayland)",
@@ -21,7 +22,6 @@ T = {
                 "Prepare the shaders before you play",
                 "Runtimes: check graphics files, fetch missing ones",
                 "larp's combined releases for AMD and Linux",
-                "Installation guide in five languages",
             ]),
             ("now", "Now", "0.5.x", [
                 "Settings profiles (“Performance” / “Quality”)",
@@ -45,7 +45,8 @@ T = {
         "title": "Roadmap",
         "sub": "Was fertig ist, woran gearbeitet wird und was später kommt",
         "cols": [
-            ("done", "Fertig", "0.5.4", [
+            ("done", "Fertig", "0.5.5", [
+                "Mehr Mods mit einem Klick installieren",
                 "Absturzhilfe: der passende NVIDIA-Befehl",
                 "Bildschirm für das Spiel wählen (Windows)",
                 "HDR unter Linux (KDE Plasma mit Wayland)",
@@ -53,7 +54,6 @@ T = {
                 "Shader vor dem Spielen vorbereiten",
                 "Runtimes: Grafik-Dateien prüfen, fehlende holen",
                 "larps gemeinsame Releases für AMD und Linux",
-                "Installationsanleitung in fünf Sprachen",
             ]),
             ("now", "Jetzt", "0.5.x", [
                 "Einstellungsprofile („Leistung“ / „Qualität“)",

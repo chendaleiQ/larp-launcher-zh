@@ -182,8 +182,9 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
   var ROADMAP = [
     { status: "done",
       pill: { en: "Done", de: "Fertig" },
-      title: { en: "Released in 0.5.0 to 0.5.4", de: "Erschienen in 0.5.0 bis 0.5.4" },
+      title: { en: "Released in 0.5.0 to 0.5.5", de: "Erschienen in 0.5.0 bis 0.5.5" },
       items: [
+        { en: "<strong>More mods in one click</strong>: zips with a mods folder and its data", de: "<strong>Mehr Mods mit einem Klick</strong>: Zips mit einem mods-Ordner samt Daten" },
         { en: "<strong>Crash help</strong>: the NVIDIA shader heap command that fits your PC", de: "<strong>Absturzhilfe</strong>: der NVIDIA-Befehl für den Shader-Speicher, der zu deinem PC passt" },
         { en: "<strong>Choose the screen</strong> the game opens on, with its own resolution (Windows)", de: "<strong>Bildschirm wählen</strong>, auf dem das Spiel startet, mit eigener Auflösung (Windows)" },
         { en: "<strong>HDR on Linux</strong> (KDE Plasma with Wayland)", de: "<strong>HDR unter Linux</strong> (KDE Plasma mit Wayland)" },

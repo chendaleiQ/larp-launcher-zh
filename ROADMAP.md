@@ -1,11 +1,12 @@
 # Roadmap
 
-![larp Launcher roadmap: Done in 0.5.4, Now, Next and Later](docs/images/roadmap.svg)
+![larp Launcher roadmap: Done in 0.5.5, Now, Next and Later](docs/images/roadmap.svg)
 
 What is planned for larp Launcher. Plans can change; nothing here is a promise or a date. larp Launcher is an unofficial community tool, not affiliated with or endorsed by LarpCity or the game's publisher.
 
-## Done in 0.5.0 to 0.5.4
+## Done in 0.5.0 to 0.5.5
 
+- [x] **More mods in one click**: zips with a `mods` folder and its data
 - [x] **Crash help**: the NVIDIA shader heap command that fits your PC
 - [x] **Choose the screen** the game opens on, with its own resolution (Windows)
 - [x] **HDR on Linux** (KDE Plasma with Wayland)

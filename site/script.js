@@ -182,16 +182,16 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
   var ROADMAP = [
     { status: "done",
       pill: { en: "Done", de: "Fertig" },
-      title: { en: "Released in 0.4.0", de: "Erschienen in 0.4.0" },
+      title: { en: "Released in 0.5.0", de: "Erschienen in 0.5.0" },
       items: [
-        { en: "The launcher runs on <strong>Linux</strong> (larp runs under Proton)", de: "Der Launcher läuft unter <strong>Linux</strong> (larp läuft über Proton)" },
-        { en: "<strong>Discover mods</strong>: a mod list with pictures, kinds and a search", de: "<strong>Mods entdecken</strong>: eine Mod-Liste mit Bildern, Kategorien und Suche" },
-        { en: "Mods from <strong>any public Git repository</strong>", de: "Mods aus <strong>jedem öffentlichen Git-Repository</strong>" },
-        { en: "A demo of the launcher to try in the browser", de: "Eine Demo des Launchers zum Ausprobieren im Browser" }
+        { en: "<strong>Prepare the shaders</strong> before you play, with percent and time left", de: "<strong>Shader vorbereiten</strong> vor dem Spielen, mit Prozent und Restzeit" },
+        { en: "<strong>Runtimes</strong>: check the graphics files beside larp and fetch missing ones", de: "<strong>Runtimes</strong>: die Grafik-Dateien neben larp prüfen und fehlende holen" },
+        { en: "larp's combined releases (v1.3.1 and newer) for AMD and Linux", de: "larps gemeinsame Releases (ab v1.3.1) für AMD und Linux" },
+        { en: "An installation guide for Windows and Linux in five languages", de: "Eine Installationsanleitung für Windows und Linux in fünf Sprachen" }
       ] },
     { status: "now",
       pill: { en: "Now", de: "Jetzt" },
-      title: { en: "In progress (0.4.x)", de: "In Arbeit (0.4.x)" },
+      title: { en: "In progress (0.5.x)", de: "In Arbeit (0.5.x)" },
       items: [
         { en: "Settings profiles (for example \"Performance\" and \"Quality\") to save and switch between", de: "Einstellungsprofile (zum Beispiel „Leistung“ und „Qualität“) zum Speichern und Wechseln" },
         { en: "Copy the shader cache into an existing installation too", de: "Shader-Cache auch in eine bestehende Installation kopieren" }

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 **Highlights:** prepare the shaders before you play, check the graphics runtimes, and larp v1.3.1 for AMD and Linux.
 

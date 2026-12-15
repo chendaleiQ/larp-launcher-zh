@@ -68,7 +68,7 @@ Requirements: Windows 10 or 11 (x64) with the WebView2 runtime (already on curre
 
 ## Roadmap
 
-![Roadmap: Done in 0.4.0, Now, Next and Later](docs/images/roadmap.svg)
+![Roadmap: Done in 0.5.0, Now, Next and Later](docs/images/roadmap.svg)
 
 The full list is in [ROADMAP.md](ROADMAP.md).
 

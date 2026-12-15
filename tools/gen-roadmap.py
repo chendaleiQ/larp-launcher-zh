@@ -13,13 +13,13 @@ T = {
         "title": "Roadmap",
         "sub": "What's done, what's being worked on, and what comes later",
         "cols": [
-            ("done", "Done", "0.4.0", [
-                "The launcher runs on Linux",
-                "Discover mods: a list with pictures and a search",
-                "Mods from any public Git repository",
-                "A demo to try on the website",
+            ("done", "Done", "0.5.0", [
+                "Prepare the shaders before you play",
+                "Runtimes: check graphics files, fetch missing ones",
+                "larp's combined releases for AMD and Linux",
+                "Installation guide in five languages",
             ]),
-            ("now", "Now", "0.4.x", [
+            ("now", "Now", "0.5.x", [
                 "Settings profiles (“Performance” / “Quality”)",
                 "Copy the shader cache into an existing installation",
             ]),
@@ -41,13 +41,13 @@ T = {
         "title": "Roadmap",
         "sub": "Was fertig ist, woran gearbeitet wird und was später kommt",
         "cols": [
-            ("done", "Fertig", "0.4.0", [
-                "Der Launcher läuft unter Linux",
-                "Mods entdecken: Liste mit Bildern und Suche",
-                "Mods aus jedem öffentlichen Git-Repository",
-                "Demo zum Ausprobieren auf der Website",
+            ("done", "Fertig", "0.5.0", [
+                "Shader vor dem Spielen vorbereiten",
+                "Runtimes: Grafik-Dateien prüfen, fehlende holen",
+                "larps gemeinsame Releases für AMD und Linux",
+                "Installationsanleitung in fünf Sprachen",
             ]),
-            ("now", "Jetzt", "0.4.x", [
+            ("now", "Jetzt", "0.5.x", [
                 "Einstellungsprofile („Leistung“ / „Qualität“)",
                 "Shader-Cache in bestehende Installation kopieren",
             ]),

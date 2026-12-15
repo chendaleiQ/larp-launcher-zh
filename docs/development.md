@@ -107,5 +107,5 @@ python -I -m unittest discover -s tools/shots -p "test_*.py"
 - **PresentMon is not bundled:** it is downloaded only after the user agrees, pinned to a version and SHA-256 (`src/presentmon.rs`), and needs administrator rights. The launcher itself runs without them.
 - **Nothing is sent automatically:** crash help, issue reports and diagnostics prepare text or files; the user sends them. AI assistants are the user's own installed programs, and every setting change they propose is confirmed first.
 - **Google Drive without a server:** sign-in goes straight from the PC to Google.
-- **Unsigned exe:** SignPath Foundation is applied for. Until then the docs say that the checksum proves integrity, not the publisher.
+- **Unsigned exe:** SignPath Foundation declined in December 2026 for lack of public visibility (see STATUS.md). The docs say that the checksum proves integrity, not the publisher.
 - **larp's guide describes the launcher neutrally:** its reviewers insisted that claims are attributed to this project and marked as unverified. Keep this README in line with what that guide attributes to it.

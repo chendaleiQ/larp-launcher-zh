@@ -19,14 +19,11 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 
 ## Waiting on others
 
-- **SignPath Foundation** (free code signing): application submitted 2026-12-09, no answer known. When accepted:
-  1. add the signing step to `.github/workflows/release.yml`
-  2. remove "application pending" from the README's code signing policy and the release-notes footer in `release.yml`
-  3. tell larp: section 7 of their guide says "unsigned" and that the checksum does not authenticate the publisher
 - **Google** (brand verification of the Drive sign-in, logo): was waiting on a 24-hour limit on 2026-12-09; state since then unknown.
 
 ## Open
 
+- **Code signing: SignPath Foundation declined** (answer to the application of 2026-12-09): not enough public visibility yet (stars, forks, contributors, articles, independent discussions); applying again later is welcome. Before that, collect evidence: independent posts, larp's guide naming the launcher, download numbers, more stars. On 2026-12-15: 4 stars, 0 forks, about 775 downloads (592 of them v0.4.2). When a certificate comes: signing step in `release.yml`, the README's code signing policy, the notes footer in `release.yml`, and larp's guide (section 7 says "unsigned").
 - **larp stays on GitHub** (its developers, 2026-12-10 and 2026-12-11; git.larpcity.xyz is a mirror and fallback). `source::DEFAULT_REPO` is GitHub again; v0.4.1 and v0.4.2 said that larp had moved. Folders made with v0.4.2 keep the mirror as their source; the Source page offers the switch.
 - **HDR on Linux:** the launcher now sets `PROTON_ENABLE_WAYLAND=1` when HDR is on and the main screen is in HDR mode (`linux::wayland_for_hdr`, KDE only). A query program under GE-Proton11-17 got HDR10 for the screen with it and SDR without. Confirmed in the game (2026-12-15: `swap chain: HDR10 … active`, v1.3.1 on an RTX card). Released in v0.5.1. Not checked: mouse, full screen and Alt+Tab through Wayland, AMD cards, other desktops than KDE (the switch stays off there).
 - **larp's Intel Arc builds** (`-arc` zips) are not listed: `releases::lines_of_tag` knows NVIDIA, AMD and Linux.

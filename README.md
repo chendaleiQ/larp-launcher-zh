@@ -142,7 +142,7 @@ Bug reports, translations and pull requests are welcome; see [CONTRIBUTING.md](C
 
 ## Code signing policy
 
-Windows releases are meant to be signed with free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). The application is pending; until it is approved, releases are unsigned and Windows SmartScreen may warn. Every release is built by the public [release workflow](.github/workflows/release.yml) from this repository and published with a `.sha256` checksum, which the launcher's self-update also checks.
+Windows releases are not code-signed at the moment, so Windows SmartScreen may warn. Every release is built by the public [release workflow](.github/workflows/release.yml) from this repository and published with a `.sha256` checksum, which the launcher's self-update also checks.
 
 - Committers and reviewers: [jonathansigg](https://github.com/jonathansigg) (pull requests from others are reviewed before merging)
 - Approvers (each signing request): [jonathansigg](https://github.com/jonathansigg)

@@ -21,7 +21,7 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 
 - **larp stays on GitHub** (its developers, 2026-12-10 and 2026-12-11; git.larpcity.xyz is a mirror and fallback). `source::DEFAULT_REPO` is GitHub again; v0.4.1 and v0.4.2 said that larp had moved, and discussion #4401 still says so until the next release. Folders made with v0.4.2 keep the mirror as their source; the Source page offers the switch.
 - **larp's Intel Arc builds** (`-arc` zips) are not listed: `releases::lines_of_tag` knows NVIDIA, AMD and Linux.
-- **Not yet tried by hand:** a real shader preparation (to its end, stopped, with *Play afterwards*; Windows and Proton); installing a runtime from the card; Streamline under Proton; installing mods from Discover mods and from other Git sites; updating WorldSmith; VISE under Proton; restoring a backup on Linux.
+- **Not yet tried by hand:** a real shader preparation on the invisible screen (to its end, stopped, with *Play afterwards*) and on Windows; installing a runtime from the card; Streamline under Proton; installing mods from Discover mods and from other Git sites; updating WorldSmith; VISE under Proton; restoring a backup on Linux.
 - **Linux, still missing:** the self-update, case-insensitive mod file names; a larp install without its own scripts is refused.
 - **PresentMon is untested on real hardware**, including the administrator prompt. Feedback goes into 0.4.x.
 - **"Game runs slightly fast" at 40 fps:** suspected `frame_rate = 40` (the game timer's least step makes parts run about 4/3 speed). 30 fps was suggested; not confirmed. If confirmed, show a hint next to the setting.

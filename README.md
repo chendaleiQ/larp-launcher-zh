@@ -50,7 +50,7 @@ Requirements: Windows 10 or 11 (x64) with the WebView2 runtime (already on curre
 
 ## Features
 
-- **Start:** play, choose input mode, skip the intro, start once without mods ("Start without mods"). The game folder and crash help are here. The arrow beside PLAY prepares the shaders first, with percent, time left and a stop button, and can start the game afterwards. A row of dots shows what is ready: game folder, runtimes, shaders, recommended settings.
+- **Start:** play, choose input mode, skip the intro, start once without mods ("Start without mods"). The game folder and crash help are here. The arrow beside PLAY prepares the shaders first, with percent, time left and a stop button, and can start the game afterwards (on Linux with KDE Plasma without a visible window). A row of dots shows what is ready: game folder, runtimes, shaders, recommended settings.
 - **Source:** choose where larp comes from, for each larp folder.
   - **Release:** a finished version from GitHub, with size, release notes and a shader-cache note. Downloads are checked against size and checksum.
   - **Branch:** build a branch on your PC with git and Rust, optionally with extra branches merged in (for example fork branches). A branch that does not merge cleanly is left out with a note. You can pick Branch from the very first install; the launcher fetches the base files from the newest release and builds on top. Branch mode builds and runs the code of the repositories you choose, so only pick ones you trust.

@@ -97,6 +97,15 @@ pub fn progress(log: &str) -> Progress {
     Progress { phase: Phase::Making, done, total, percent: ((done * 100 / total) as u32).min(99), eta_s, can_cancel }
 }
 
+/// larp's last line of a preload run: the list and the pipelines are on disk.
+const LEAVING: &str = "pipelines: preload done, leaving";
+
+/// Whether a preload run is through. Under Wine larp can hang after that: its main thread has
+/// ended, a pipeline worker still waits, and the window stays open for minutes or longer.
+pub fn left(log: &str) -> bool {
+    log.lines().any(|l| l.contains("pipelines: ") && strip_ansi(l).contains(LEAVING))
+}
+
 /// Whether a run's `play.log` says that every queued pipeline was made.
 pub fn all_made(log: &str) -> bool {
     log.lines().any(|l| l.contains("pipelines: ") && strip_ansi(l).contains(ALL_MADE))
@@ -107,9 +116,20 @@ pub fn all_made(log: &str) -> bool {
 /// `logs\launcher-shaders.json`: the larp build whose shaders are ready.
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 struct Ready {
-    /// `procs::current_build`
+    /// `build_of`
     build: String,
     prepared_unix: u64,
+}
+
+/// The installed larp: the first lines of BUILD.txt (the release's version) and BUILD-LOCAL.txt
+/// (the commit of a local build).
+pub fn build_of(install: &Path) -> String {
+    let line = |f: &str| {
+        let bytes = fs::read(install.join(f)).ok()?;
+        let text = String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}').lines().next()?.trim().to_string();
+        (!text.is_empty()).then_some(text)
+    };
+    ["BUILD.txt", "BUILD-LOCAL.txt"].into_iter().filter_map(line).collect::<Vec<_>>().join(" / ")
 }
 
 fn note_path(install: &Path) -> PathBuf {
@@ -173,7 +193,9 @@ mod tests {
         assert!(!all_made(&log));
         log += DONE;
         assert_eq!((progress(&log).percent, progress(&log).phase), (100, Phase::Saving));
-        assert!(all_made(&log));
+        assert!(all_made(&log) && !left(&log));
+        log += "\u{1b}[2m2026-12-15T07:29:20.663776Z\u{1b}[0m \u{1b}[32m INFO\u{1b}[0m larp_gpu::pipeline::make: pipelines: preload done, leaving made=89081\n";
+        assert!(left(&log));
     }
 
     #[test]
@@ -194,6 +216,11 @@ mod tests {
         fs::create_dir_all(cache.join("pipelines").join("blobs-1")).unwrap();
         assert!(is_ready(&d, &cache, "v1"));
         assert!(!is_ready(&d, &cache, "v2"));
+        // another version is another build
+        fs::write(d.join("BUILD.txt"), "LarpCity v1.3.0 (FULL)\r\nBranch: x\r\n").unwrap();
+        assert_eq!(build_of(&d), "LarpCity v1.3.0 (FULL)");
+        fs::write(d.join("BUILD-LOCAL.txt"), "abc1234 main\n").unwrap();
+        assert_eq!(build_of(&d), "LarpCity v1.3.0 (FULL) / abc1234 main");
         // the marker of this run goes, an older one stays
         let marker = cache.join(KILLED_MARKER);
         fs::write(&marker, "x").unwrap();

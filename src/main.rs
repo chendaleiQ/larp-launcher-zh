@@ -2506,7 +2506,7 @@ fn start_larp(app: AppHandle, no_mods: bool, prepare: bool) -> Result<presentmon
     if joblock::held_elsewhere(&dir) {
         return Err(tr(&lang, "err.other_launcher").into());
     }
-    if procs::larp_running() {
+    if procs::larp_running() || lock(&PREPARING).is_some() {
         return Err(tr(&lang, "err.running").into());
     }
     migrate(&dir);
@@ -2517,7 +2517,7 @@ fn start_larp(app: AppHandle, no_mods: bool, prepare: bool) -> Result<presentmon
     let on_end = move |code: Option<i32>| {
         debugmode::end(&ended);
         if prepare::all_made(&play_log_text(&ended)) {
-            prepare::note_ready(&ended, &procs::current_build(&ended), launch::unix_now());
+            prepare::note_ready(&ended, &prepare::build_of(&ended), launch::unix_now());
         }
         if prepare {
             end_preparation(&ended_app, &ended, code);
@@ -2543,6 +2543,8 @@ fn start_larp(app: AppHandle, no_mods: bool, prepare: bool) -> Result<presentmon
     if prepare {
         PREPARE_STOPPED.store(false, Ordering::SeqCst);
         *preparing = Some(Preparation { dir: dir.clone(), pid: started.pid, started_unix: started.started_unix });
+        let (dir, pid) = (dir.clone(), started.pid);
+        std::thread::spawn(move || end_hung_preparation(&dir, pid));
     }
     drop(preparing);
     // from now on larp has run from this folder (`stores::larp_has_run`)
@@ -2573,6 +2575,26 @@ static PREPARE_STOPPED: AtomicBool = AtomicBool::new(false);
 
 fn play_log_text(dir: &Path) -> String {
     String::from_utf8_lossy(&std::fs::read(dir.join("logs").join("play.log")).unwrap_or_default()).into_owned()
+}
+
+/// Ends a preparation that is through but hangs while ending (`prepare::left`). larp gets some
+/// seconds to end by itself; everything is on disk by then.
+fn end_hung_preparation(dir: &Path, pid: u32) {
+    const GRACE: std::time::Duration = std::time::Duration::from_secs(5);
+    let runs = || lock(&PREPARING).as_ref().is_some_and(|p| p.pid == pid);
+    while runs() && !prepare::left(&play_log_text(dir)) {
+        std::thread::sleep(std::time::Duration::from_secs(1));
+    }
+    std::thread::sleep(GRACE);
+    if runs() {
+        procs::stop_larp(pid);
+        // Wine's other programs may hold run.sh up
+        std::thread::sleep(GRACE * 2);
+        #[cfg(target_os = "linux")]
+        if runs() {
+            linux::kill_group(pid);
+        }
+    }
 }
 
 /// Reports a preparation's end as `prepare-done` once larp is gone, so that PLAY can follow.
@@ -2612,19 +2634,25 @@ struct PrepareState {
     elapsed_s: u64,
     /// The shaders of the installed larp were made before.
     ready: bool,
+    /// A preparation runs on an invisible screen; else larp's window opens.
+    hidden: bool,
 }
 
 #[tauri::command]
 async fn prepare_status() -> Result<PrepareState, String> {
     blocking(|| {
+        #[cfg(target_os = "linux")]
+        let hidden = linux::can_hide();
+        #[cfg(not(target_os = "linux"))]
+        let hidden = false;
         let running = lock(&PREPARING).as_ref().map(|p| (p.dir.clone(), p.started_unix));
         if let Some((dir, started)) = running {
             let progress = Some(prepare::progress(&play_log_text(&dir)));
-            return PrepareState { progress, elapsed_s: launch::unix_now().saturating_sub(started), ready: false };
+            return PrepareState { progress, elapsed_s: launch::unix_now().saturating_sub(started), ready: false, hidden };
         }
         let (dir, _) = current();
-        let ready = prepare::is_ready(&dir, &paths::larp_cache_dir(&dir), &procs::current_build(&dir));
-        PrepareState { progress: None, elapsed_s: 0, ready }
+        let ready = prepare::is_ready(&dir, &paths::larp_cache_dir(&dir), &prepare::build_of(&dir));
+        PrepareState { progress: None, elapsed_s: 0, ready, hidden }
     })
     .await
 }

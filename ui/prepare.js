@@ -135,6 +135,7 @@ function renderPrepare() {
   if (p.eta_s != null) setI18n($("prep-eta"), "prep.eta", { time: prepTime(p.eta_s) });
   else if (PREP.state) setI18n($("prep-eta"), "prep.elapsed", { time: prepTime(PREP.state.elapsed_s) });
   else setRaw($("prep-eta"), "");
+  setI18n($("prep-note"), PREP.state && PREP.state.hidden ? "prep.note_hidden" : "prep.note");
   $("prep-fill").style.width = `${p.percent}%`;
   $("prep-bar").setAttribute("aria-valuenow", String(p.percent));
   const cancel = $("prep-cancel");

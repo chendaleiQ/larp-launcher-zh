@@ -731,6 +731,7 @@
       progress: S.preparing ? { phase: "making", done: 13655, total: 59371, percent: 23, eta_s: 100, can_cancel: true } : null,
       elapsed_s: 92,
       ready: !S.preparing,
+      hidden: false,
     }),
     prepare_cancel: () => true,
     prepare_start: () => null,

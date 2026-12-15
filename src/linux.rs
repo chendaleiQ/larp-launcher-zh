@@ -202,16 +202,62 @@ pub fn larp_running(images: &[&str]) -> std::io::Result<bool> {
     Ok(!larp_processes(images)?.is_empty())
 }
 
-/// Ends larp.exe itself; run.sh then sees it gone and ends as after a game. False when there is
-/// none.
-pub fn kill_larp(images: &[&str]) -> bool {
+/// `/proc/<pid>/status`: the parent, and whether the main thread has ended while others still
+/// run. Such a process is "defunct" and has no command line any more.
+fn parent_and_hung(status: &str) -> Option<(i32, bool)> {
+    let field = |name: &str| status.lines().find_map(|l| l.strip_prefix(name)).map(str::trim);
+    let threads: u32 = field("Threads:")?.parse().ok()?;
+    Some((field("PPid:")?.parse().ok()?, field("State:")?.starts_with('Z') && threads > 1))
+}
+
+/// The processes below `root` whose main thread has ended while others still run.
+fn hung_below(root: i32) -> Vec<i32> {
+    let all: std::collections::HashMap<i32, (i32, bool)> = std::fs::read_dir("/proc")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let pid = e.file_name().to_string_lossy().parse().ok()?;
+            Some((pid, parent_and_hung(&std::fs::read_to_string(e.path().join("status")).ok()?)?))
+        })
+        .collect();
+    let below = |mut pid: i32| {
+        // bounded: the list is no snapshot, so it could hold a circle
+        for _ in 0..64 {
+            match all.get(&pid) {
+                Some((parent, _)) if *parent == root => return true,
+                Some((parent, _)) => pid = *parent,
+                None => return false,
+            }
+        }
+        false
+    };
+    all.iter().filter(|(pid, (_, hung))| *hung && below(**pid)).map(|(pid, _)| *pid).collect()
+}
+
+/// Ends larp.exe itself, which `run` (its run.sh) started; run.sh then sees it gone and ends as
+/// after a game. Also finds a larp that hangs while ending. False when there is none.
+pub fn kill_larp(run: u32, images: &[&str]) -> bool {
     let all = larp_processes(images).unwrap_or_default();
-    let larp: Vec<i32> = all.into_iter().filter(|(_, itself)| *itself).map(|(pid, _)| pid).collect();
+    let mut larp: Vec<i32> = all.into_iter().filter(|(_, itself)| *itself).map(|(pid, _)| pid).collect();
+    larp.extend(i32::try_from(run).map(hung_below).unwrap_or_default());
     for pid in &larp {
         // SAFETY: plain system call; a process that is gone only gives an error.
         unsafe { libc::kill(*pid, libc::SIGKILL) };
     }
     !larp.is_empty()
+}
+
+/// Runs run.sh on a screen nobody sees (the shader preparation).
+pub const HIDDEN_RUN: &str = include_str!("hidden_run.sh");
+
+/// Whether `HIDDEN_RUN` can work here: KWin (KDE Plasma) with its X server.
+pub fn can_hide() -> bool {
+    ["kwin_wayland", "Xwayland", "dbus-run-session"].iter().all(|n| on_path(n))
+}
+
+fn on_path(name: &str) -> bool {
+    std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(name).is_file()))
 }
 
 /// Kills the process group `pid` leads (a command started with `process_group(0)`).

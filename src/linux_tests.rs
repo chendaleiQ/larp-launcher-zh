@@ -135,3 +135,42 @@ fn secrets_go_through_the_pipe_only() {
     assert!(secret_write("/does/not/exist", "a", "s3cret").unwrap_err().contains("libsecret"));
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn a_larp_that_hangs_while_ending_is_found_and_ended() {
+    assert_eq!(parent_and_hung("Name:\tmain\nState:\tZ (zombie)\nPPid:\t7\nThreads:\t16\n"), Some((7, true)));
+    assert_eq!(parent_and_hung("Name:\tmain\nState:\tZ (zombie)\nPPid:\t7\nThreads:\t1\n"), Some((7, false)));
+    assert_eq!(parent_and_hung("Name:\tmain\nState:\tS (sleeping)\nPPid:\t7\nThreads:\t16\n"), Some((7, false)));
+    // like larp under Wine: the main thread ends, another one waits for ever
+    let code = "import ctypes,threading,time\nthreading.Thread(target=time.sleep,args=(60,)).start()\nctypes.CDLL(None).syscall(60,0)";
+    let mut run = std::process::Command::new("bash").args(["-c", "python3 -I -c \"$0\"; exit 5", code]).spawn().unwrap();
+    let root = run.id() as i32;
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while hung_below(root).is_empty() && std::time::Instant::now() < end {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    assert_eq!(hung_below(root).len(), 1);
+    assert!(hung_below(i32::MAX).is_empty());
+    for pid in hung_below(root) {
+        unsafe { libc::kill(pid, libc::SIGKILL) };
+    }
+    // the script goes on after it, as run.sh does
+    assert_eq!(run.wait().unwrap().code(), Some(5));
+}
+
+/// Opens an invisible KWin: `cargo test -- --ignored an_invisible_screen`.
+#[test]
+#[ignore]
+fn an_invisible_screen() {
+    assert!(can_hide());
+    let d = std::env::temp_dir().join(format!("larp-launcher-hidden-{}", std::process::id()));
+    std::fs::create_dir_all(&d).unwrap();
+    let script = d.join("run.sh");
+    std::fs::write(&script, "echo \"$DISPLAY|$WAYLAND_DISPLAY|$1\"; exit 3\n").unwrap();
+    let out = std::process::Command::new("bash").args(["-c", HIDDEN_RUN, "larp-hidden"]).arg(&script).arg("a b").output().unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    assert_eq!(out.status.code(), Some(3), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(text.starts_with(':') && text.ends_with("||a b"), "{text}");
+    assert_ne!(text.split('|').next(), std::env::var("DISPLAY").ok().as_deref());
+    std::fs::remove_dir_all(&d).unwrap();
+}

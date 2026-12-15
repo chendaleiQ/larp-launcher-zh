@@ -81,7 +81,7 @@ pub fn larp_running() -> bool {
 /// Ends the larp that `launch::start` started as `pid`.
 pub fn stop_larp(pid: u32) {
     #[cfg(target_os = "linux")]
-    if !crate::linux::kill_larp(&LARP_IMAGES) {
+    if !crate::linux::kill_larp(pid, &LARP_IMAGES) {
         crate::linux::kill_group(pid);
     }
     #[cfg(not(target_os = "linux"))]

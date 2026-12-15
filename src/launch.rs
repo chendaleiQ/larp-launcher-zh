@@ -373,6 +373,10 @@ where
         }
     }
     let started_unix = unix_now();
+    if mode.prepare && linux::can_hide() {
+        cmd.args(["-c", linux::HIDDEN_RUN, "larp-hidden"]);
+    }
+    let prepare = mode.prepare;
     let mut child = cmd
         .arg(&script)
         .args(run_sh_args(&exe, launcher.intro, setup))
@@ -396,6 +400,8 @@ where
         let play = read(&play_log);
         let logged = logged_exit_code(&play);
         let code = match logged {
+            // through, and ended by the launcher because it hung (`prepare::left`)
+            _ if prepare && crate::prepare::left(&play) => Some(0),
             Some(c) if c != 0 => Some(c),
             _ => status.as_ref().ok().and_then(|s| s.code()),
         };

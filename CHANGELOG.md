@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.4
 
 - **The crash help gives the NVIDIA command that fits your PC.** After a lost graphics card (0x887A0005) the launcher reads from the log how large the shader heap was and which driver profile larp.exe belongs to. It then shows the complete command with a copy button, with `--allow-existing-profile` when larp.exe is in another profile, where the usual command changes nothing. If the heap was already large enough, it says so and names other things to try. With an older larp whose log does not tell this, the general advice stays.
 

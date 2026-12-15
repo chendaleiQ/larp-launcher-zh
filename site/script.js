@@ -14,7 +14,7 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
 
   /* German texts. English lives in index.html and is read from the DOM at start. */
   var DE = {
-    "doc.title": "larp Launcher – larp unter Windows und Linux installieren, einstellen und modden",
+    "doc.title": "larp Launcher für Windows und Linux – larp installieren, aktualisieren und modden",
     "doc.desc": "larp Launcher ist eine kostenlose, quelloffene, portable App für Windows und Linux, die larp installiert, aktualisiert und startet, Einstellungen und Steuerung bearbeitet und Mods verwaltet. Inoffizielles Community-Tool.",
     "skip": "Zum Inhalt springen",
     "brand.aria": "larp Launcher – Startseite",

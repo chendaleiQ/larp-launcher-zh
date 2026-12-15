@@ -33,7 +33,9 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 
 ## Waiting on others
 
-- **Google** (brand verification of the Drive sign-in, logo): was waiting on a 24-hour limit on 2026-12-09; state since then unknown.
+- **Google** (brand verification of the Drive sign-in, logo): refused again on 2026-12-15: "The website of your home page URL … is not registered to you". Others report the same for `github.io` pages even with a verified Search Console property; the one reported success used an own domain, verified by DNS as a *Domain* property. The sign-in itself works without it (`drive.file` is not a sensitive scope).
+- **Website not on Google** (checked 2026-12-15: `site:jonathansigg.github.io` finds nothing; the GitHub repository is indexed but not on the first three pages for "larp launcher", many projects share the name). Since then the site has a sitemap, canonical links and JSON-LD. Only the maintainer can do: in the Search Console submit `sitemap.xml` and request indexing. An own domain would help here and with the brand verification; not decided.
+- **larp's GitHub repository answered 404 on 2026-12-15 (evening)**, the whole account `larpcity` too; the mirror git.larpcity.xyz worked. `source::DEFAULT_REPO` points to GitHub. Check whether it is back before changing anything.
 
 ## Open
 

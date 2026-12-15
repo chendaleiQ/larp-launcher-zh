@@ -16,12 +16,13 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
    - The maintainer does not want the game library (drafted 2026-12-15). Settings profiles: proposed, not decided.
    - While the maintainer plays, do not push `master` without `[skip ci]`: `LOCAL_RUNNER` builds on that PC. Push the tag first (GitHub builds it), then `master` with a `[skip ci]` commit on top, and start Pages by hand (`gh workflow run pages.yml`).
 6. **Crash help, NVIDIA shader heap, released in v0.5.4:** `src/nvheap.rs` reads larp's line `nvidia … effective application: profile "X" …, shader heap …` from the start of the failed run's play.log and gives the fitting text and command for 0x887A0005/6: plain, with `--allow-existing-profile` (larp.exe in another program's profile), none (heap large enough, or a profile matched by path only). The texts are `crash.heap_*.fix` in `src/i18n.rs`; the panel shows the command with a copy button (`?scene=crash` in the stub). Without that line (older larp) the general text stays. Checked by unit tests, against the log of a real crash, and headless; not yet seen in the launcher after a real crash. After the heap was raised to 2048 MB the maintainer played 3.5 hours in one run without a crash (2026-12-15; before, it crashed after about ten minutes).
-7. **Mod zips with a `mods` folder (done, not released):** own mods and Discover mods install the zip's whole `mods/` folder, also below one common top folder, with data in subfolders (`custom_mods::mods_root`, rules in development.md). Checked with unit tests and with LeonidaVoices v1.2.0 in a temp folder (install, state, delete); not yet in the launcher window. Open: two mods that both bring `ViceHook.dll` conflict, the second one is refused.
+7. **Mod zips with a `mods` folder, released in v0.5.5:** own mods and Discover mods install the zip's whole `mods/` folder, also below one common top folder, with data in subfolders (`custom_mods::mods_root`, rules in development.md). Checked with unit tests and with LeonidaVoices v1.2.0 in a temp folder (install, state, delete); the maintainer tried the test build and confirmed it (2026-12-15). Open: two mods that both bring `ViceHook.dll` conflict, the second one is refused.
 8. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
 
 ## Now
 
-- **Latest release:** v0.5.4 (2026-12-15): the crash help gives the NVIDIA shader heap command that fits the PC.
+- **Latest release:** v0.5.5 (2026-12-15): mod zips with a `mods` folder install with their data.
+- Before it v0.5.4 (2026-12-15): the crash help gives the NVIDIA shader heap command that fits the PC.
 - Before it v0.5.3 (2026-12-15): choose the screen, Safe Mode explained.
 - Before it v0.5.2 (2026-12-15): MFG Unlocker really switches on.
 - Before it v0.5.1 (2026-12-15): HDR on Linux.

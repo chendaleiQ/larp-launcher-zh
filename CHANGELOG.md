@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The crash help gives the NVIDIA command that fits your PC.** After a lost graphics card (0x887A0005) the launcher reads from the log how large the shader heap was and which driver profile larp.exe belongs to. It then shows the complete command with a copy button, with `--allow-existing-profile` when larp.exe is in another profile, where the usual command changes nothing. If the heap was already large enough, it says so and names other things to try. With an older larp whose log does not tell this, the general advice stays.
+
 ## 0.5.3
 
 - **Choose the screen the game opens on** (Windows), for example the TV: Start page → Screen, shown when more than one is connected. Beside it are the resolutions that suit that screen; "automatic" takes the largest one, so an ultrawide setting is not stretched on a 16:9 TV. Your graphics settings are not changed, and HDR stays off on a screen that does not show it.

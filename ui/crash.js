@@ -41,6 +41,8 @@ function renderCrash() {
   if (cause) {
     $("crash-cause-title").textContent = cause.title;
     $("crash-cause-fix").textContent = cause.fix;
+    $("crash-cmd").textContent = cause.command || "";
+    $("crash-cmd-row").classList.toggle("hidden", !cause.command);
   }
   // larp's own message (stderr tail) when there is no known cause to explain it
   const msg = $("crash-msg");
@@ -111,6 +113,18 @@ async function copyPrompt(box = $("crash-prompt")) {
   }
 }
 
+// Copies the fix's command; without a clipboard it is marked for Ctrl+C.
+async function copyCommand() {
+  const code = $("crash-cmd");
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    toast(t("crash.cmd_copied"));
+  } catch {
+    getSelection().selectAllChildren(code);
+    toast(t("crash.copy_manual"));
+  }
+}
+
 function initCrash() {
   const site = $("crash-site");
   site.value = storedSite();
@@ -125,6 +139,7 @@ function initCrash() {
     invoke("open_chat", { site: site.value }).catch((e) => toast(errText(e), true)),
   );
   $("crash-copy").addEventListener("click", () => copyPrompt());
+  $("crash-cmd-copy").addEventListener("click", copyCommand);
   $("crash-close").addEventListener("click", hideCrashPanel);
   // its sibling for failed launcher actions shares the chat choice
   initAiHelp();

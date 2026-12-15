@@ -441,6 +441,9 @@ button:disabled { cursor: not-allowed; }
 .cause-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--warn); font-weight: 700; }
 .cause-title { font-weight: 650; }
 .cause-fix { color: var(--text-2); line-height: 1.5; white-space: pre-wrap; }
+.cause-cmd { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.cause-cmd code { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); color: var(--text); font-size: 12.5px; overflow-wrap: anywhere; user-select: text; }
+.cause-cmd .btn { flex: none; }
 .crash-msg {
   font-family: var(--mono);
   font-size: 12px;

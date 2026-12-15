@@ -988,7 +988,19 @@
       { name: "Sample Co-op", repo: "codeberg.org/someone/sample-coop", url: "https://codeberg.org/someone/sample-coop", category: "multiplayer", images: [], summary: "An example entry: a program of its own.", installable: false, curated: false },
     ],
     cancel_job: () => null,
-    crash_report: () => null,
+    // ?scene=crash: a lost NVIDIA card whose larp.exe is in another program's driver profile
+    crash_report: () =>
+      new URLSearchParams(location.search).get("scene") === "crash"
+        ? {
+            exit_code: -2005270523,
+            cause: {
+              title: "GPU device removed (driver reset)",
+              fix: "The fix in the launcher's language comes from the backend.",
+              command: "& 'C:\\Games\\larp\\bin\\larp.exe' nv-profile --mb 2048 --allow-existing-profile",
+            },
+            prompt: "=== larp crash report ===",
+          }
+        : null,
     uninstall_size: () => 0,
   };
 

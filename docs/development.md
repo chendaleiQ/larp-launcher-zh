@@ -18,7 +18,7 @@ What is not obvious from the code. Each source file starts with a comment that d
 | Mods, VISE, load order | `mods`, `custom_mods`, `modhost`, `modgit`, `catalog`, `bundle`, `vise_scripts`, `loadorder` | `mods.js`, `catalog.js`, `loadorder.js` |
 | Backup | `backup`, `gdrive`, `cachebackup` | `backup.js`, `cachebackup.js` |
 | Logs and performance | `logs`, `perf`, `presentmon`, `diag` | `logs.js`, `diag.js`, `console.js` |
-| Crash, debug, issues | `crash`, `debugmode`, `issue`, `known_crashes.json` | `crash.js`, `debugmode.js` |
+| Crash, debug, issues | `crash`, `nvheap`, `debugmode`, `issue`, `known_crashes.json` | `crash.js`, `debugmode.js` |
 | AI help | `aiagents`, `aifix`, `aihelp`, `ai/` | `aiagents.js`, `aifix.js`, `aihelp.js` |
 | PC checks, runtimes | `hardware`, `pagefile`, `rebar`, `runtimes` | `syscheck.js`, `pagefile.js`, `rebar.js`, `runtimes.js` |
 | Linux | `linux` (start through run.sh: `launch`) | `.windows-only` in `style.css` |

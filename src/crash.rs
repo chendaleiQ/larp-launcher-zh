@@ -14,6 +14,7 @@
 use crate::hardware::{Hardware, Vendor};
 use crate::i18n::{self, tr, trf};
 use crate::ini;
+use crate::nvheap::{self, HeapAdvice};
 use crate::procs;
 use crate::stores::{self, Store};
 use serde::{Deserialize, Serialize};
@@ -67,6 +68,24 @@ pub struct CrashContext {
     /// The crashes.log entry of this run, if any.
     pub crashes_entry: Option<String>,
     pub cause: Option<KnownCause>,
+    /// A lost NVIDIA card: what the failed run's log says about the shader heap.
+    pub heap: Option<HeapAdvice>,
+}
+
+impl CrashContext {
+    /// The known cause's fix in `lang`: the advice that fits this PC's shader heap if known.
+    pub fn fix(&self, lang: &str) -> Option<String> {
+        let cause = self.cause.as_ref()?;
+        Some(match &self.heap {
+            Some(h) => trf(lang, h.fix_key, &[("mb", &h.mb.to_string()), ("profile", &h.profile)]),
+            None => tr(lang, &cause.fix_key).to_string(),
+        })
+    }
+
+    /// The command that goes with `fix`.
+    pub fn command(&self) -> Option<&str> {
+        self.cause.as_ref().and(self.heap.as_ref())?.command.as_deref()
+    }
 }
 
 /// The table, parsed once (an unreadable table, which a test rules out, gives no causes).
@@ -265,7 +284,8 @@ pub fn build_prompt(lang: &str, ctx: &CrashContext) -> String {
     let cause = ctx
         .cause
         .iter()
-        .map(|c| format!("{}: {}", tr("en", &c.title_key), tr("en", &c.fix_key)))
+        .map(|c| format!("{}: {}", tr("en", &c.title_key), ctx.fix("en").unwrap_or_default()))
+        .chain(ctx.command().map(|c| format!("Command: {c}")))
         .collect();
     section(&mut p, "Known cause (larp troubleshooting docs)", cause);
     section(
@@ -364,6 +384,9 @@ pub fn capture(install: &Path, hw: &Hardware, code: Option<i32>, started_unix: u
         .and_then(|c| match_cause(i64::from(c), crashes_entry.as_deref().unwrap_or(""), &play_log.join("
 "), hw.vendor))
         .cloned();
+    let heap = code
+        .filter(|_| hw.vendor == Vendor::Nvidia)
+        .and_then(|c| nvheap::advice(install, c, hw.vram_gib));
     CrashContext {
         build: procs::current_build(install),
         console: value("console"),
@@ -375,6 +398,7 @@ pub fn capture(install: &Path, hw: &Hardware, code: Option<i32>, started_unix: u
         play_log,
         crashes_entry,
         cause,
+        heap,
     }
 }
 
@@ -544,7 +568,30 @@ mod tests {
             play_log: (1..=200).map(|i| format!("log-{i:04}")).collect(),
             crashes_entry: Some("unix time 5, process 1\nlarp: unhandled exception".into()),
             cause: match_cause(-1073740791, "", WATER_LOG, Vendor::Nvidia).cloned(),
+            heap: None,
         }
+    }
+
+    #[test]
+    fn the_heap_advice_replaces_the_general_fix() {
+        let mut c = ctx();
+        c.cause = match_cause(-2005270523, "", "", Vendor::Nvidia).cloned();
+        assert_eq!(c.fix("de").unwrap(), tr("de", "crash.device_removed_nvidia.fix"));
+        assert_eq!(c.command(), None);
+        let advice = |fix_key, command: Option<&str>| {
+            Some(HeapAdvice { fix_key, mb: 512, profile: "Some Game".into(), command: command.map(str::to_string) })
+        };
+        for lang in LANGS {
+            for key in ["crash.heap_small.fix", "crash.heap_foreign.fix", "crash.heap_by_path.fix", "crash.heap_enough.fix"] {
+                c.heap = advice(key, None);
+                let fix = c.fix(lang).unwrap();
+                assert!(fix != key && fix.contains("512") && !fix.contains('{'), "{lang}: {fix}");
+                assert_eq!(fix.contains("Some Game"), key == "crash.heap_foreign.fix", "{lang}: {fix}");
+            }
+        }
+        c.heap = advice("crash.heap_foreign.fix", Some("& 'x' nv-profile --mb 2048"));
+        let p = build_prompt("de", &c);
+        assert!(p.contains(&c.fix("en").unwrap()) && p.contains("\nCommand: & 'x' nv-profile --mb 2048\n"), "{p}");
     }
 
     #[test]

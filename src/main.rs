@@ -36,6 +36,7 @@ mod logs;
 mod modgit;
 mod modhost;
 mod mods;
+mod nvheap;
 mod options;
 mod pagefile;
 mod prepare;
@@ -2944,6 +2945,8 @@ fn title_values_of(dir: &Path) -> std::collections::BTreeMap<String, String> {
 struct CauseText {
     title: String,
     fix: String,
+    /// For an administrator PowerShell, when one helps.
+    command: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -2964,7 +2967,8 @@ async fn crash_report() -> Result<Option<CrashReport>, String> {
             exit_code: ctx.exit_code,
             cause: ctx.cause.as_ref().map(|c| CauseText {
                 title: tr(&lang, &c.title_key).to_string(),
-                fix: tr(&lang, &c.fix_key).to_string(),
+                fix: ctx.fix(&lang).unwrap_or_default(),
+                command: ctx.command().map(str::to_string),
             }),
             prompt: crash::build_prompt(&lang, ctx),
         })

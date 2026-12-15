@@ -7,7 +7,7 @@ Thanks for helping. This is a small community tool for [larp](https://github.com
 Open an issue with:
 
 - the launcher version (shown in the window title or the release you downloaded)
-- your Windows version and GPU
+- your Windows version or Linux distribution, and your GPU
 - what you did, what you expected and what happened
 - for a crash of the game, the text from the launcher's crash panel (user and PC names are already redacted there)
 
@@ -25,7 +25,7 @@ All launcher texts live in `ui/i18n.js` (interface) and `src/i18n.rs` (messages 
 
 1. Fork the repo and create a branch from `master`.
 2. Build with `cargo build --release` (stable Rust, no npm, no tauri-cli). The UI is plain HTML/JS under `ui/`.
-3. Add or update tests for what you change, and run `cargo test`. CI runs the same on Windows.
+3. Add or update tests for what you change, and run `cargo test`. CI runs the same on Windows and Linux.
 4. Keep changes focused: one feature or fix per pull request.
 5. Open a pull request that says what changed and how you tested it. Screenshots help for UI changes.
 

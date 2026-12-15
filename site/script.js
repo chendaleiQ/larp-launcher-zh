@@ -182,8 +182,9 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
   var ROADMAP = [
     { status: "done",
       pill: { en: "Done", de: "Fertig" },
-      title: { en: "Released in 0.5.0 to 0.5.2", de: "Erschienen in 0.5.0 bis 0.5.2" },
+      title: { en: "Released in 0.5.0 to 0.5.3", de: "Erschienen in 0.5.0 bis 0.5.3" },
       items: [
+        { en: "<strong>Choose the screen</strong> the game opens on, with its own resolution (Windows)", de: "<strong>Bildschirm wählen</strong>, auf dem das Spiel startet, mit eigener Auflösung (Windows)" },
         { en: "<strong>HDR on Linux</strong> (KDE Plasma with Wayland)", de: "<strong>HDR unter Linux</strong> (KDE Plasma mit Wayland)" },
         { en: "<strong>MFG Unlocker</strong> from the Mods page really switches on", de: "<strong>MFG Unlocker</strong> von der Mods-Seite wird wirklich eingeschaltet" },
         { en: "<strong>Prepare the shaders</strong> before you play, with percent and time left", de: "<strong>Shader vorbereiten</strong> vor dem Spielen, mit Prozent und Restzeit" },

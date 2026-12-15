@@ -270,6 +270,7 @@ async function refreshState() {
     app.running = st.running;
     app.updating = st.updating;
     app.larpDir = st.larp_dir;
+    app.safeNext = !!st.safe_next;
     // hides what only Windows has (style.css .windows-only)
     app.os = st.os;
     document.body.classList.toggle("os-linux", st.os === "linux");
@@ -322,7 +323,20 @@ function playBlock() {
   return "";
 }
 
+// The last run did not end cleanly: larp's next start is in its Safe Mode unless the switch under
+// PLAY is turned off. The switch is on again for the next such start.
+const noSafeStart = () => !!app.safeNext && !$("safe-start").checked;
+
+function renderSafeStart() {
+  const show = app.installed && !!app.safeNext && !app.running && !PREP.active;
+  if (!show && !app.safeNext) $("safe-start").checked = true;
+  $("safe-opt").classList.toggle("hidden", !show);
+  $("safe-note").classList.toggle("hidden", !show);
+  setI18n($("safe-note"), $("safe-start").checked ? "play.safe_note" : "play.safe_off");
+}
+
 function renderRunState() {
+  renderSafeStart();
   const starting = Date.now() < app.startingUntil;
   const play = $("play");
   const blocked = playBlock();
@@ -483,7 +497,7 @@ async function play() {
   renderRunState();
   const noMods = $("no-mods").checked;
   try {
-    const started = await invoke("play", { noMods });
+    const started = await invoke("play", { noMods, noSafe: noSafeStart() });
     pmAfterPlay(started);
     $("no-mods").checked = false;
     renderPlaySub();
@@ -1415,6 +1429,7 @@ async function init() {
     saveNow({ intro: e.target.checked ? "on" : "off" });
   });
   $("no-mods").addEventListener("change", renderPlaySub);
+  $("safe-start").addEventListener("change", renderSafeStart);
   $("console-info").addEventListener("click", () => togglePopover());
   document.addEventListener("mousedown", (e) => {
     if (!e.target.closest(".info-wrap")) togglePopover(false);

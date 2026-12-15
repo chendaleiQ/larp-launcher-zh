@@ -282,6 +282,13 @@
           </div>
           <div class="start-opts" role="group" aria-labelledby="start-opts-label">
             <span id="start-opts-label" class="label" data-i18n="play.opts_label"></span>
+            <!-- only while larp's next start would be in Safe Mode (get_state's safe_next) -->
+            <label id="safe-opt" class="opt-switch hidden">
+              <span data-i18n="play.safe"></span>
+              <input id="safe-start" type="checkbox" role="switch" checked aria-describedby="safe-note">
+              <span class="knob" aria-hidden="true"></span>
+            </label>
+            <div id="safe-note" class="soft-warn hidden"></div>
             <label class="opt-switch installed-only" data-i18n-title="play.no_mods_help">
               <span data-i18n="play.no_mods"></span>
               <input id="no-mods" type="checkbox" role="switch">

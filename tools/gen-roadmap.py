@@ -13,7 +13,8 @@ T = {
         "title": "Roadmap",
         "sub": "What's done, what's being worked on, and what comes later",
         "cols": [
-            ("done", "Done", "0.5.2", [
+            ("done", "Done", "0.5.3", [
+                "Choose the screen the game opens on (Windows)",
                 "HDR on Linux (KDE Plasma with Wayland)",
                 "MFG Unlocker from the Mods page really switches on",
                 "Prepare the shaders before you play",
@@ -43,7 +44,8 @@ T = {
         "title": "Roadmap",
         "sub": "Was fertig ist, woran gearbeitet wird und was später kommt",
         "cols": [
-            ("done", "Fertig", "0.5.2", [
+            ("done", "Fertig", "0.5.3", [
+                "Bildschirm für das Spiel wählen (Windows)",
                 "HDR unter Linux (KDE Plasma mit Wayland)",
                 "MFG Unlocker von der Mods-Seite wird wirklich aktiv",
                 "Shader vor dem Spielen vorbereiten",

@@ -38,6 +38,7 @@ async function prepRefresh() {
 }
 
 async function prepStart(playAfter) {
+  const noSafe = noSafeStart();
   app.startingUntil = Date.now() + 15000;
   PREP.active = true;
   PREP.stopping = false;
@@ -47,7 +48,7 @@ async function prepStart(playAfter) {
   $("prep-heading").focus({ preventScroll: true });
   $("prep").scrollIntoView({ block: "nearest" });
   try {
-    await invoke("prepare_start", { noMods: $("no-mods").checked });
+    await invoke("prepare_start", { noMods: $("no-mods").checked, noSafe });
     setTimeout(refreshState, 1500);
     prepPoll();
   } catch (e) {

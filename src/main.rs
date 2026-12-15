@@ -147,6 +147,8 @@ struct StateInfo {
     launcher: String,
     /// "linux" or "windows": the UI leaves out what the other one has (`os-linux` on <body>).
     os: &'static str,
+    /// The last run did not end cleanly, so larp's next start is in Safe Mode (`prepare::was_killed`).
+    safe_next: bool,
 }
 
 #[tauri::command]
@@ -176,6 +178,7 @@ fn state_of(st: &paths::LauncherState, dir: &Path, running: bool) -> StateInfo {
         updating: UPDATING.load(Ordering::SeqCst),
         launcher: window_title(),
         os: std::env::consts::OS,
+        safe_next: installed && !running && prepare::was_killed(&paths::larp_cache_dir(dir)),
     }
 }
 
@@ -2491,13 +2494,14 @@ static LAST_CRASH: Mutex<Option<(u64, crash::CrashContext)>> = Mutex::new(None);
 /// code) is reported later as a `play-failed` event; its context is kept for `crash_report`
 /// first.
 /// `no_mods`: this start only, with `LARP_NO_MODS=1` (the start card's "start without mods").
+/// `no_safe`: a normal start although the last run did not end cleanly.
 #[tauri::command]
-async fn play(app: AppHandle, no_mods: Option<bool>) -> Result<presentmon::Start, String> {
-    blocking(move || start_larp(app, no_mods.unwrap_or(false), false)).await?
+async fn play(app: AppHandle, no_mods: Option<bool>, no_safe: Option<bool>) -> Result<presentmon::Start, String> {
+    blocking(move || start_larp(app, no_mods.unwrap_or(false), no_safe.unwrap_or(false), false)).await?
 }
 
 /// PLAY and the shader preparation.
-fn start_larp(app: AppHandle, no_mods: bool, prepare: bool) -> Result<presentmon::Start, String> {
+fn start_larp(app: AppHandle, no_mods: bool, no_safe: bool, prepare: bool) -> Result<presentmon::Start, String> {
     let st = paths::load_state();
     let (dir, lang) = (larp_dir(&st), st.lang().to_string());
     if UPDATING.load(Ordering::SeqCst) {
@@ -2509,6 +2513,9 @@ fn start_larp(app: AppHandle, no_mods: bool, prepare: bool) -> Result<presentmon
     }
     if procs::larp_running() || lock(&PREPARING).is_some() {
         return Err(tr(&lang, "err.running").into());
+    }
+    if no_safe {
+        prepare::skip_safe_mode(&paths::larp_cache_dir(&dir));
     }
     migrate(&dir);
     let run = RUN.fetch_add(1, Ordering::SeqCst) + 1;
@@ -2623,8 +2630,8 @@ struct PrepareDone {
 
 /// Starts larp's preload run: it makes the shaders and ends by itself. Refused like PLAY.
 #[tauri::command]
-async fn prepare_start(app: AppHandle, no_mods: Option<bool>) -> Result<(), String> {
-    blocking(move || start_larp(app, no_mods.unwrap_or(false), true).map(|_| ())).await?
+async fn prepare_start(app: AppHandle, no_mods: Option<bool>, no_safe: Option<bool>) -> Result<(), String> {
+    blocking(move || start_larp(app, no_mods.unwrap_or(false), no_safe.unwrap_or(false), true).map(|_| ())).await?
 }
 
 #[derive(Serialize)]

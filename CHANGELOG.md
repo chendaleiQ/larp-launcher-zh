@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.3
 
 - **Choose the screen the game opens on** (Windows), for example the TV: Start page → Screen, shown when more than one is connected. Beside it are the resolutions that suit that screen; "automatic" takes the largest one, so an ultrawide setting is not stretched on a 16:9 TV. Your graphics settings are not changed, and HDR stays off on a screen that does not show it.
+- **The launcher says when larp will start in Safe Mode.** After a run that did not end cleanly, larp starts once in a window, without mods and without frame generation, and until now nothing explained why. The Start page now shows it before you press PLAY, with a switch for a normal start.
 
 ## 0.5.2
 

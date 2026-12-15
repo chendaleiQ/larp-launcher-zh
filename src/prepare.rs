@@ -155,6 +155,18 @@ pub fn is_ready(install: &Path, cache: &Path, build: &str) -> bool {
 /// in Safe Mode.
 const KILLED_MARKER: &str = "safe-mode.marker";
 
+/// Whether larp's next start would be in Safe Mode (windowed, no mods, no frame generation), as
+/// far as the launcher can tell: larp also compares the marker with the game's exe. Says nothing
+/// while larp runs, which keeps the marker for the whole run.
+pub fn was_killed(cache: &Path) -> bool {
+    cache.join(KILLED_MARKER).is_file()
+}
+
+/// The user wants a normal start all the same: takes the marker away.
+pub fn skip_safe_mode(cache: &Path) {
+    let _ = fs::remove_file(cache.join(KILLED_MARKER));
+}
+
 /// After a preparation the user stopped: takes away the marker that run left, as it did not
 /// crash. One from before the run is larp's to judge (larp reads and removes it at its start).
 pub fn forget_kill(cache: &Path, started_unix: u64) {
@@ -228,6 +240,12 @@ mod tests {
         assert!(marker.exists());
         forget_kill(&cache, crate::launch::unix_now() - 100);
         assert!(!marker.exists());
+        // a normal start in spite of it
+        assert!(!was_killed(&cache));
+        fs::write(&marker, "x").unwrap();
+        assert!(was_killed(&cache));
+        skip_safe_mode(&cache);
+        assert!(!was_killed(&cache));
         let _ = fs::remove_dir_all(&d);
     }
 }

@@ -11,13 +11,17 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
    - The launcher says "Game is running" in that state, also after its own restart. To do: tell such a process from a running one and say that Windows must be restarted; `procs::stop_larp` throws its result away, report it; write guards must stay on, as larp's files may still be in use.
    - To check: whether the preparation without mods ends cleanly, and whether the 5 s of `end_hung_preparation` are involved.
    - The window is hidden on Linux only (`linux::can_hide`); on Windows it opens. Find out whether it can be hidden there.
-5. **Screen choice (Windows), on master, not released:** `src/screen.rs`, `ui/screen.js`. larp has no option for it, so the launcher moves larp's window after it appears and sets `LARP_RESOLUTION` for that run. The list of screens was checked on a PC with three; moving the real game's window is not tried yet. Release it when the maintainer has played on the second screen. Limit: larp reads HDR from the first screen only (`crates/larp-gpu/src/hdr.rs`, `EnumOutputs(0)`), so its brightness values are those of the main screen.
+5. **Screen choice (Windows), released in v0.5.3:** `src/screen.rs`, `ui/screen.js`. larp has no option for it, so the launcher moves larp's window after it appears and sets `LARP_RESOLUTION` for that run. Confirmed by the maintainer in the game (2026-12-15: borderless on a 4K TV beside an ultrawide main screen). Limits: no list on Linux; larp reads HDR from the first screen only (`crates/larp-gpu/src/hdr.rs`, `EnumOutputs(0)`), so its brightness values are those of the main screen.
+   - **Safe Mode hint, same version:** larp leaves `cache/safe-mode.marker` while it runs; one left over makes the next start windowed, without mods and frame generation. `get_state.safe_next` shows the switch under PLAY, `prepare::skip_safe_mode` removes the marker. Alt+F4 ends larp cleanly. Checked headless and by unit test only, not yet with a real crash.
    - The maintainer does not want the game library (drafted 2026-12-15). Settings profiles: proposed, not decided.
-6. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
+   - While the maintainer plays, do not push `master` without `[skip ci]`: `LOCAL_RUNNER` builds on that PC. Push the tag first (GitHub builds it), then `master` with a `[skip ci]` commit on top, and start Pages by hand (`gh workflow run pages.yml`).
+6. **Crash help, NVIDIA shader heap:** for 0x887A0005 the launcher advises `larp.exe nv-profile --mb 2048` (`src/i18n.rs`). When larp.exe already belongs to a driver profile that larp did not make, that changes nothing: it needs `--allow-existing-profile` too, and `--remove` does not undo it (seen 2026-12-15; `larp.exe nv-profile` without options shows the state). To do: read that state and give the right command.
+7. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
 
 ## Now
 
-- **Latest release:** v0.5.2 (2026-12-15): MFG Unlocker really switches on.
+- **Latest release:** v0.5.3 (2026-12-15): choose the screen, Safe Mode explained.
+- Before it v0.5.2 (2026-12-15): MFG Unlocker really switches on.
 - Before it v0.5.1 (2026-12-15): HDR on Linux.
 - Before it v0.5.0 (2026-12-15): larp's combined releases for AMD and Linux, GitHub as the default source, shader preparation (`src/prepare.rs`), the Runtimes card (`src/runtimes.rs`), smooth scrolling on Linux, installation guides (`docs/install/`).
 - Before it v0.4.2 (2026-12-11): new larp folders use git.larpcity.xyz. Before it v0.4.1: larp can be installed from its new home git.larpcity.xyz and other Git sites (`modhost::source_releases`, `source::OFFICIAL_REPOS`). Before it v0.4.0: Linux, Discover mods (PortWatch), mods from any Git repository, web demo.

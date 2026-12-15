@@ -89,7 +89,7 @@ fn catalog_is_sane() {
         Recipe::ZipDll { asset_prefix: "MFGUnlocker-v", dll: "MFGUnlocker.dll", target: "winmm.dll", sums: "SHA256SUMS.txt" }
     );
     assert!(m.nvidia_only && m.experimental && !m.own_name);
-    // larp loads it from <larp-root>\mfg\winmm.dll while menu_style.ini mfg_unlocker is on
+    // larp loads it from <larp-root>\mfg\winmm.dll while menu_style.ini mfg_unlocker is 1
     assert_eq!((m.dir, m.menu_key, m.shown_target().as_str()), (MFG_DIR, Some("mfg_unlocker"), "mfg\\winmm.dll"));
     assert!(find("other").is_none());
 }

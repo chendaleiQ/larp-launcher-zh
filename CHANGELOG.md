@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **MFG Unlocker works after installing it from the Mods page.** The launcher wrote the switch in a form larp reads as off, so larp did not load the unlocker and did not choose Streamline. An existing installation is corrected at the next start; the mod is experimental under larp, and F10 → Start → MFG Unlocker turns it off. (issue #2, thanks to @IhasPeanut)
+
 ## 0.5.1
 
 **Highlight:** HDR on Linux. On Windows nothing changes except a help text.

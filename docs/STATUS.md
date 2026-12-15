@@ -4,8 +4,8 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 
 ## Next session (written 2026-12-15 on Windows)
 
-1. Issue [#2](https://github.com/jonathansigg/larp-launcher/issues/2) (v0.4.2, larp v1.3.0), open: with MFG Unlocker on, larp does not choose Streamline; with `LARP_MFG_UNLOCKER=1` it does. The launcher drops inherited `LARP_*` and does not set this one. Proposal: pass it on in `src/launch.rs` when `mfg_unlocker` is on in `menu_style.ini`; decide what "Start without mods" does. A patch is attached as a zip: untrusted, read it only, run nothing from it.
-2. Issue [#1](https://github.com/jonathansigg/larp-launcher/issues/1) (v0.4.2), not answered: 1.3.1-rc.4 shown as newer than 1.3.1. Should be fixed since v0.5.0 (changelog; test in `src/releases.rs`). Answer and close.
+1. **Not released yet:** the fix for issue [#2](https://github.com/jonathansigg/larp-launcher/issues/2) (top of `CHANGELOG.md`, "Unreleased"). The launcher wrote `mfg_unlocker = on` into `menu_style.ini`, larp accepts only `1`. New installs write `1`, `settings::repair_menu_flags` corrects old files before each start. Tests pass on Windows; not tried in the game and not built on Linux. The reporter was asked to check the next version; close the issue after that.
+2. Issue [#1](https://github.com/jonathansigg/larp-launcher/issues/1) is answered and closed: a bug of v0.4.2, fixed since v0.5.0.
 3. CI runs for `master` wait for the self-hosted runner, which was offline on 2026-12-15. The same commit passed on GitHub's runners through the tag v0.5.1, and all checks passed locally on Windows.
 4. To try by hand on Windows: the update from v0.4.2 through the launcher, *Prepare and play* / *Only prepare shaders* (larp's window opens there, that is expected) and *Stop*, installing a runtime from the Runtimes card.
 

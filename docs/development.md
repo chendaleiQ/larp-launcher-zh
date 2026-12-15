@@ -92,6 +92,8 @@ python -I -m unittest discover -s tools/shots -p "test_*.py"
 - **Linux, window:** WebKit's DMA-BUF renderer shows an empty window with NVIDIA's driver; `main` turns it off.
 - The old specs in `docs/superpowers/` are no longer accurate in detail.
 
+- **`menu_style.ini` switches are `0` and `1`:** larp compares the exact word (its `settings/extra.rs`, `STARTS`) and takes any other, `on` too, as the default, without a message. `launcher-options.ini` is the launcher's own and does use `on`/`off`.
+
 ## Decisions and why
 
 - **No npm, no framework:** the UI is plain files, so anyone with Rust can build it.

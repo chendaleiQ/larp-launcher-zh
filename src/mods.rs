@@ -2,7 +2,7 @@
 //! larp loads them at start (larp `apps/larp/src/mods.rs`):
 //! - `<install>\mods\`: every `.dll` and `.asi` there (`LARP_NO_MODS=1` skips them);
 //! - `<install>\mfg\winmm.dll`: the external MFG Unlocker DLL, loaded only while MFG Unlocker is
-//!   asked for (`LARP_MFG_UNLOCKER=1` or menu_style.ini `mfg_unlocker = on`, F10's "MFG
+//!   asked for (`LARP_MFG_UNLOCKER=1` or menu_style.ini `mfg_unlocker = 1`, F10's "MFG
 //!   Unlocker" start option); `LARP_NO_MODS` does not touch it.
 //!
 //! Each mod has a data-driven install recipe: the launcher downloads a release asset from

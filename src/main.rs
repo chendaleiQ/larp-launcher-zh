@@ -1541,7 +1541,7 @@ fn run_mod_install(
         if procs::larp_running_strict() {
             warnings.push(trf(lang, "msg.mod_option_not_set", &[("key", key)]));
         } else {
-            match settings::set_menu_flag(lang, dir, key, "on") {
+            match settings::set_menu_flag(lang, dir, key, "1") {
                 Ok(true) => emit_line(app, &trf(lang, "msg.mod_option_on", &[("key", key)])),
                 Ok(false) => emit_line(app, &trf(lang, "msg.mod_option_was_on", &[("key", key)])),
                 Err(e) => warnings.push(e),

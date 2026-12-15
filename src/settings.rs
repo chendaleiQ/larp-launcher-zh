@@ -302,8 +302,9 @@ pub fn save_with(lang: &str, install: &Path, changes: &[Change], added: &[Settin
 
 /// Menu store keys the launcher sets without offering a field for them, with their values
 /// (larp-hle `settings/extra.rs` `STARTS`): `mfg_unlocker` is F10's "MFG Unlocker" start option
-/// (`off`/`on`, `LARP_MFG_UNLOCKER`), turned on by the Mods card's MFG Unlocker install.
-const MENU_FLAGS: &[(&str, &[&str])] = &[("mfg_unlocker", &["off", "on"])];
+/// (`0`/`1`, `LARP_MFG_UNLOCKER`), turned on by the Mods card's MFG Unlocker install. larp takes
+/// any other word, `on` too, as off.
+const MENU_FLAGS: &[(&str, &[&str])] = &[("mfg_unlocker", &["0", "1"])];
 
 /// Sets the menu_style.ini key `key` (one of `MENU_FLAGS`) to `value` with the same
 /// line-preserving write as `save_with` (and F10): the other lines stay, a missing file is
@@ -325,6 +326,24 @@ pub fn set_menu_flag(lang: &str, install: &Path, key: &str, value: &str) -> Resu
     }
     crate::durable::write_atomic(&path, new.as_bytes()).map_err(|e| file_err(lang, "err.write_file", file, e))?;
     Ok(true)
+}
+
+/// Launchers up to 0.5.1 turned a menu flag on with the word `on`, which larp reads as off
+/// (issue #2). Writes `1` instead; a flag that is off, missing or already right stays as it is.
+/// Called before larp starts. Ok(true) when the file changed.
+pub fn repair_menu_flags(lang: &str, install: &Path) -> Result<bool, String> {
+    let text = read_or_empty(&stores::store_path(install, Store::Menu))
+        .map_err(|e| file_err(lang, "err.read_file", Store::Menu.file_name(), e))?;
+    let parsed = ini::parse(&text);
+    let mut changed = false;
+    for (key, _) in MENU_FLAGS {
+        // larp takes the last line of a key
+        let value = parsed.iter().rev().find(|s| s.section.is_empty() && s.key == *key).map(|s| s.value.as_str());
+        if value == Some("on") {
+            changed |= set_menu_flag(lang, install, key, "1")?;
+        }
+    }
+    Ok(changed)
 }
 
 #[cfg(test)]
@@ -510,17 +529,36 @@ mod tests {
         let p = store_path(&d, Store::Menu);
         // a missing file (and data folder) is created with just the key
         fs::remove_dir_all(d.join("data")).unwrap();
-        assert!(set_menu_flag("de", &d, "mfg_unlocker", "on").unwrap());
-        assert_eq!(fs::read_to_string(&p).unwrap(), "mfg_unlocker = on\n");
+        assert!(set_menu_flag("de", &d, "mfg_unlocker", "1").unwrap());
+        assert_eq!(fs::read_to_string(&p).unwrap(), "mfg_unlocker = 1\n");
         // the other lines stay; set again: nothing changes
-        fs::write(&p, "console = series-s\r\nmfg_unlocker = off\r\nstyle = classic\r\n").unwrap();
-        assert!(set_menu_flag("de", &d, "mfg_unlocker", "on").unwrap());
-        assert_eq!(fs::read_to_string(&p).unwrap(), "console = series-s\r\nmfg_unlocker = on\r\nstyle = classic\r\n");
-        assert!(!set_menu_flag("de", &d, "mfg_unlocker", "on").unwrap());
+        fs::write(&p, "console = series-s\r\nmfg_unlocker = 0\r\nstyle = classic\r\n").unwrap();
+        assert!(set_menu_flag("de", &d, "mfg_unlocker", "1").unwrap());
+        assert_eq!(fs::read_to_string(&p).unwrap(), "console = series-s\r\nmfg_unlocker = 1\r\nstyle = classic\r\n");
+        assert!(!set_menu_flag("de", &d, "mfg_unlocker", "1").unwrap());
         // only known keys and values
         assert!(set_menu_flag("de", &d, "console", "series-x").is_err());
-        assert!(set_menu_flag("de", &d, "mfg_unlocker", "yes").is_err());
-        assert!(set_menu_flag("de", &d, "mfg_unlocker", "on\nconsole = series-x").is_err());
+        assert!(set_menu_flag("de", &d, "mfg_unlocker", "on").is_err());
+        assert!(set_menu_flag("de", &d, "mfg_unlocker", "1\nconsole = series-x").is_err());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_menu_flag_written_as_on_becomes_1() {
+        let d = temp_larp("menuflagfix");
+        let p = store_path(&d, Store::Menu);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        let _ = fs::remove_file(&p);
+        assert!(!repair_menu_flags("de", &d).unwrap());
+        assert!(!p.exists());
+        fs::write(&p, "console = series-s\r\nmfg_unlocker = on\r\nstyle = classic\r\n").unwrap();
+        assert!(repair_menu_flags("de", &d).unwrap());
+        assert_eq!(fs::read_to_string(&p).unwrap(), "console = series-s\r\nmfg_unlocker = 1\r\nstyle = classic\r\n");
+        for text in ["mfg_unlocker = 1\n", "mfg_unlocker = 0\n", "mfg_unlocker = off\n", "console = series-x\n", "; mfg_unlocker = on\n"] {
+            fs::write(&p, text).unwrap();
+            assert!(!repair_menu_flags("de", &d).unwrap(), "{text}");
+            assert_eq!(fs::read_to_string(&p).unwrap(), text);
+        }
         let _ = fs::remove_dir_all(&d);
     }
 

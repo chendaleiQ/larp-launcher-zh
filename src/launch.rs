@@ -176,6 +176,8 @@ where
 {
     let exe = game_exe(lang, install)?;
     let launcher = crate::stores::load_launcher_options(install);
+    // best effort: a menu file that cannot be written is no reason not to play
+    let _ = crate::settings::repair_menu_flags(lang, install);
     let start_err = |e: std::io::Error| trf(lang, "err.play_start", &[("e", &e.to_string())]);
 
     let mut env = build_env(install, &launcher, mode.no_mods);
@@ -324,6 +326,8 @@ where
     use std::os::unix::process::CommandExt;
     let exe = game_exe(lang, install)?;
     let launcher = crate::stores::load_launcher_options(install);
+    // best effort: a menu file that cannot be written is no reason not to play
+    let _ = crate::settings::repair_menu_flags(lang, install);
     let start_err = |e: std::io::Error| trf(lang, "err.play_start", &[("e", &e.to_string())]);
     let script = linux::run_script(install);
     if !script.is_file() {

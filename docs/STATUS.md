@@ -21,7 +21,8 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 
 ## Now
 
-- **Latest release:** v0.5.5 (2026-12-15): mod zips with a `mods` folder install with their data.
+- **Latest release:** v0.5.6 (2026-12-15): larp from git.larpcity.xyz (stored GitHub sources switch by themselves, `source::moved`), larp's UPDATE zips install again (`install::zip_root` refused their loose `INSTALL-UPDATE.txt`), problem reports go to larp's new server.
+- Before it v0.5.5 (2026-12-15): mod zips with a `mods` folder install with their data.
 - Before it v0.5.4 (2026-12-15): the crash help gives the NVIDIA shader heap command that fits the PC.
 - Before it v0.5.3 (2026-12-15): choose the screen, Safe Mode explained.
 - Before it v0.5.2 (2026-12-15): MFG Unlocker really switches on.
@@ -35,14 +36,14 @@ Last updated: 2026-12-15. Update this file at the end of every piece of work (se
 
 - **Google** (brand verification of the Drive sign-in, logo): verified on 2026-12-15 with the own domain, minutes after it was confirmed in the Search Console as a *Domain* property (it had been refused for the github.io address). The maintainer still has to click *Publish branding* within 7 days (by 2026-12-22), or the result expires.
 - **Website:** https://larplauncher.app/ since 2026-12-15 (domain and DNS at Cloudflare, records "DNS only"; GitHub Pages serves it, the custom domain is set in the repository's Pages settings; the old github.io address redirects). It was not on Google under the old address. On 2026-12-15 the domain was confirmed in the Search Console, the sitemap read (3 pages) and indexing requested; check with `site:larplauncher.app` whether it is listed. Keep Google's TXT record in the DNS.
-- **larp's GitHub repository answered 404 on 2026-12-15 (evening)**, the whole account `larpcity` too; the mirror git.larpcity.xyz worked. `source::DEFAULT_REPO` points to GitHub. Check whether it is back before changing anything.
+- **larp's GitHub page answers 404 since 2026-12-15** (the whole account `larpcity`). The maintainer confirmed the same evening that git.larpcity.xyz is the official home now; its release notes say so too. The links to larpcity pull requests and the discussion above and below are dead for everybody else. A new place for the launcher's post needs an account on git.larpcity.xyz: the maintainer's decision.
 
 ## Open
 
 - **Code signing: SignPath Foundation declined** (answer to the application of 2026-12-09): not enough public visibility yet (stars, forks, contributors, articles, independent discussions); applying again later is welcome. Before that, collect evidence: independent posts, larp's guide naming the launcher, download numbers, more stars. On 2026-12-15: 4 stars, 0 forks, about 775 downloads (592 of them v0.4.2). When a certificate comes: signing step in `release.yml`, the README's code signing policy, the notes footer in `release.yml`, and larp's guide (section 7 says "unsigned").
   - **Plan (2026-12-15): no money for now, apply around June 2027** to [OSSign](https://ossign.org/) (free, Sweden; needs 6 months of activity, applications were suspended) and again to SignPath.
   - Paid fallback: Certum Open Source in the cloud (49 EUR a year, individuals only). Ask first about the country of residence and the donation link, and wait for news on the attack on Certum of 3 to 6 December 2026. Microsoft Artifact Signing takes individuals from the USA and Canada only. No certificate removes the SmartScreen warning at once.
-- **larp stays on GitHub** (its developers, 2026-12-10 and 2026-12-11; git.larpcity.xyz is a mirror and fallback). `source::DEFAULT_REPO` is GitHub again; v0.4.1 and v0.4.2 said that larp had moved. Folders made with v0.4.2 keep the mirror as their source; the Source page offers the switch.
+- **larp lives on git.larpcity.xyz** (2026-12-15). Before, v0.4.2 had it as the default, v0.5.0 to v0.5.5 GitHub. If GitHub comes back, nothing has to change. Not tried: submitting a real problem report there (needs an account; field names checked against Forgejo's source and the repository's template), and a build in a clone made from the old address. Launchers up to v0.5.5 cannot list larp's releases without an older cached list until they are updated; their own update comes from this repository and works.
 - **HDR on Linux:** the launcher now sets `PROTON_ENABLE_WAYLAND=1` when HDR is on and the main screen is in HDR mode (`linux::wayland_for_hdr`, KDE only). A query program under GE-Proton11-17 got HDR10 for the screen with it and SDR without. Confirmed in the game (2026-12-15: `swap chain: HDR10 … active`, v1.3.1 on an RTX card). Released in v0.5.1. Not checked: mouse, full screen and Alt+Tab through Wayland, AMD cards, other desktops than KDE (the switch stays off there).
 - **larp's Intel Arc builds** (`-arc` zips) are not listed: `releases::lines_of_tag` knows NVIDIA, AMD and Linux.
 - **Not yet tried by hand:** a real shader preparation on the invisible screen (to its end, stopped, with *Play afterwards*) and on Windows; installing a runtime from the card; Streamline under Proton; installing mods from Discover mods and from other Git sites; updating WorldSmith; VISE under Proton; restoring a backup on Linux.

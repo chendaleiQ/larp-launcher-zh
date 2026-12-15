@@ -331,20 +331,10 @@ const CACHE_SECS: u64 = 10 * 60;
 /// refresh button cannot use up the API's 60 requests per hour.
 const REFRESH_SECS: u64 = 30;
 const TIMEOUT_SECS: u64 = 15;
-pub(crate) const DEFAULT_OWNER_REPO: (&str, &str) = ("larpcity", "larp");
-
-/// True when a list that came back empty from a repo other than larpcity/larp should be
-/// replaced by larpcity/larp's releases.
-pub fn should_fall_back(owner: &str, repo: &str, json: &str) -> bool {
-    let is_default = owner.eq_ignore_ascii_case(DEFAULT_OWNER_REPO.0) && repo.eq_ignore_ascii_case(DEFAULT_OWNER_REPO.1);
-    let empty = serde_json::from_str::<Vec<serde_json::Value>>(json).is_ok_and(|v| v.is_empty());
-    empty && !is_default
-}
 
 #[derive(Serialize, Deserialize)]
 struct CacheFile {
     fetched_at: u64,
-    fallback: bool,
     json: String,
 }
 
@@ -398,46 +388,27 @@ fn fetch_with(
     cache_dir: Option<&Path>,
     now: u64,
     get: &dyn Fn(&str, &str) -> Result<String, String>,
-) -> Result<(String, bool), String> {
-    fetch_aged(lang, owner, repo, cache_dir, now, Policy { max_age: CACHE_SECS, fallback: true }, get)
+) -> Result<String, String> {
+    fetch_aged(lang, owner, repo, cache_dir, now, CACHE_SECS, get)
 }
 
-/// How `fetch_aged` treats a list: a cached one younger than `max_age` seconds is used without a
-/// request; `fallback`: an empty list of a repo other than larpcity/larp is replaced by
-/// larpcity/larp's (a larp source; never for a mod's repo).
-#[derive(Clone, Copy)]
-struct Policy {
-    max_age: u64,
-    fallback: bool,
-}
-
-/// The caching and fallback logic, with the HTTP GET injected (`get(owner, repo)` returns the
-/// body or a short reason), so it runs offline in tests. A cached list younger than `max_age`
-/// seconds is used without a request.
+/// The caching logic, with the HTTP GET injected (`get(owner, repo)` returns the body or a short
+/// reason), so it runs offline in tests. A cached list younger than `max_age` seconds is used
+/// without a request.
 fn fetch_aged(
     lang: &str,
     owner: &str,
     repo: &str,
     cache_dir: Option<&Path>,
     now: u64,
-    policy: Policy,
+    max_age: u64,
     get: &dyn Fn(&str, &str) -> Result<String, String>,
-) -> Result<(String, bool), String> {
-    let Policy { max_age, fallback: fallback_ok } = policy;
+) -> Result<String, String> {
     if !valid_segment(owner) || !valid_segment(repo) {
         return Err(trf(lang, "err.releases_fetch", &[("e", "invalid owner or repository name")]));
     }
     let path = cache_dir.map(|d| cache_file(d, owner, repo));
-    let get_list = |o: &str, r: &str| release_list(get(o, r)?);
-    fetch_cached(lang, "GitHub", path.as_deref(), now, max_age, &|| {
-        let body = get_list(owner, repo)?;
-        if fallback_ok && should_fall_back(owner, repo, &body) {
-            let (o, r) = DEFAULT_OWNER_REPO;
-            Ok((get_list(o, r)?, true))
-        } else {
-            Ok((body, false))
-        }
-    })
+    fetch_cached(lang, "GitHub", path.as_deref(), now, max_age, &|| release_list(get(owner, repo)?))
 }
 
 /// `body` when it is a JSON array: only that counts as a release list, so a captive portal's
@@ -457,24 +428,24 @@ fn fetch_cached(
     path: Option<&Path>,
     now: u64,
     max_age: u64,
-    fresh: &dyn Fn() -> Result<(String, bool), String>,
-) -> Result<(String, bool), String> {
+    fresh: &dyn Fn() -> Result<String, String>,
+) -> Result<String, String> {
     let cached = path.and_then(read_cache);
     if let Some(c) = &cached {
         if now >= c.fetched_at && now - c.fetched_at < max_age {
-            return Ok((c.json.clone(), c.fallback));
+            return Ok(c.json.clone());
         }
     }
     match fresh() {
-        Ok((json, fallback)) => {
+        Ok(json) => {
             if let Some(p) = path {
-                write_cache(p, &CacheFile { fetched_at: now, fallback, json: json.clone() });
+                write_cache(p, &CacheFile { fetched_at: now, json: json.clone() });
             }
-            Ok((json, fallback))
+            Ok(json)
         }
         // the network failed: an old list is better than none
         Err(e) => match cached {
-            Some(c) => Ok((c.json, c.fallback)),
+            Some(c) => Ok(c.json),
             // the rate-limit text is a whole sentence of its own
             None if is_rate_limit(lang, host, &e) => Err(e),
             None => Err(trf(lang, "err.releases_fetch", &[("e", &e)])),
@@ -506,29 +477,21 @@ fn http_get(lang: &str, owner: &str, repo: &str) -> Result<String, String> {
     }
 }
 
-/// The release list of `owner/repo` as the API's JSON, and whether it came from larpcity/larp
-/// because that repo has no releases. Reused for 10 minutes (30 seconds with `refresh`) from
-/// `%APPDATA%\larp-launcher\cache\`; when the request fails, an older cached list is used.
-pub fn fetch_releases(lang: &str, owner: &str, repo: &str, refresh: bool) -> Result<(String, bool), String> {
-    let dir = crate::paths::cache_dir();
-    let max_age = if refresh { REFRESH_SECS } else { CACHE_SECS };
-    fetch_aged(lang, owner, repo, dir.as_deref(), now_secs(), Policy { max_age, fallback: true }, &|o, r| http_get(lang, o, r))
-}
-
 /// The release list `get` fetches from another `host`, cached as the file `name` by the same
 /// rules.
 pub(crate) fn fetch_list(lang: &str, host: &str, name: &str, refresh: bool, get: &dyn Fn() -> Result<String, String>) -> Result<String, String> {
     let path = crate::paths::cache_dir().map(|d| d.join(name));
     let max_age = if refresh { REFRESH_SECS } else { CACHE_SECS };
-    fetch_cached(lang, host, path.as_deref(), now_secs(), max_age, &|| Ok((release_list(get()?)?, false))).map(|(j, _)| j)
+    fetch_cached(lang, host, path.as_deref(), now_secs(), max_age, &|| release_list(get()?))
 }
 
-/// `fetch_releases` for a repo that is not a larp source (a mod's): the same cache and the same
-/// 30-second floor with `refresh`, but an empty list stays empty (no larpcity/larp fallback).
+/// The release list of `owner/repo` on GitHub as the API's JSON. Reused for 10 minutes (30
+/// seconds with `refresh`) from `%APPDATA%\larp-launcher\cache\`; when the request fails, an
+/// older cached list is used.
 pub fn fetch_repo_releases(lang: &str, owner: &str, repo: &str, refresh: bool) -> Result<String, String> {
     let dir = crate::paths::cache_dir();
     let max_age = if refresh { REFRESH_SECS } else { CACHE_SECS };
-    fetch_aged(lang, owner, repo, dir.as_deref(), now_secs(), Policy { max_age, fallback: false }, &|o, r| http_get(lang, o, r)).map(|(j, _)| j)
+    fetch_aged(lang, owner, repo, dir.as_deref(), now_secs(), max_age, &|o, r| http_get(lang, o, r))
 }
 
 #[cfg(test)]
@@ -806,27 +769,12 @@ mod tests {
             calls.set(calls.get() + 1);
             Ok("[1]".to_string())
         };
-        fetch_aged("en", "o", "r", Some(&dir), 1000, Policy { max_age: REFRESH_SECS, fallback: true }, &ok).unwrap();
-        fetch_aged("en", "o", "r", Some(&dir), 1029, Policy { max_age: REFRESH_SECS, fallback: true }, &ok).unwrap();
+        fetch_aged("en", "o", "r", Some(&dir), 1000, REFRESH_SECS, &ok).unwrap();
+        fetch_aged("en", "o", "r", Some(&dir), 1029, REFRESH_SECS, &ok).unwrap();
         assert_eq!(calls.get(), 1);
-        fetch_aged("en", "o", "r", Some(&dir), 1030, Policy { max_age: REFRESH_SECS, fallback: true }, &ok).unwrap();
+        fetch_aged("en", "o", "r", Some(&dir), 1030, REFRESH_SECS, &ok).unwrap();
         assert_eq!(calls.get(), 2);
         let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn a_mod_repo_without_releases_never_falls_back_to_larp() {
-        let asked = std::cell::RefCell::new(Vec::new());
-        let empty = |o: &str, r: &str| {
-            asked.borrow_mut().push(format!("{o}/{r}"));
-            Ok("[]".to_string())
-        };
-        let (json, fallback) = fetch_aged("en", "someone", "mod", None, 1000, Policy { max_age: CACHE_SECS, fallback: false }, &empty).unwrap();
-        assert_eq!((json.as_str(), fallback), ("[]", false));
-        assert_eq!(*asked.borrow(), ["someone/mod"]);
-        // a larp source does fall back
-        let (_, fallback) = fetch_aged("en", "someone", "larp", None, 1000, Policy { max_age: CACHE_SECS, fallback: true }, &empty).unwrap();
-        assert!(fallback);
     }
 
     #[test]
@@ -847,16 +795,6 @@ mod tests {
         assert_eq!(installed_tag(None, None), None);
     }
 
-    #[test]
-    fn fork_fallback_flag() {
-        assert!(should_fall_back("someone", "larp", "[]"));
-        assert!(should_fall_back("someone", "larp", " [ ] "));
-        assert!(!should_fall_back("larpcity", "larp", "[]"));
-        assert!(!should_fall_back("LarpCity", "LARP", "[]"));
-        assert!(!should_fall_back("someone", "larp", "[{\"tag_name\":\"v1\"}]"));
-        assert!(!should_fall_back("someone", "larp", "not json"));
-    }
-
     fn temp_dir(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("larp-launcher-releases-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
@@ -871,43 +809,22 @@ mod tests {
             calls.set(calls.get() + 1);
             Ok("[1]".to_string())
         };
-        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 1000, &ok), Ok(("[1]".into(), false)));
+        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 1000, &ok), Ok("[1]".into()));
         assert_eq!(calls.get(), 1);
         // fresh: no request
-        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 1000 + 599, &ok), Ok(("[1]".into(), false)));
+        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 1000 + 599, &ok), Ok("[1]".into()));
         assert_eq!(calls.get(), 1);
         // stale: a new request
-        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 1000 + 600, &ok), Ok(("[1]".into(), false)));
+        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 1000 + 600, &ok), Ok("[1]".into()));
         assert_eq!(calls.get(), 2);
         // stale and the request fails: the old list
         let fail = |_: &str, _: &str| Err("HTTP 403 (rate limit?)".to_string());
-        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 5000, &fail), Ok(("[1]".into(), false)));
+        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 5000, &fail), Ok("[1]".into()));
         // no cache and the request fails: the translated error with the reason
         let e = fetch_with("en", "x", "y", Some(&dir), 5000, &fail).unwrap_err();
         assert!(e.contains("release list") && e.contains("HTTP 403"), "{e}");
         let e = fetch_with("de", "x", "y", None, 5000, &fail).unwrap_err();
         assert!(e.contains("Release-Liste") && e.contains("HTTP 403"), "{e}");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn fetch_falls_back_to_larpcity_for_a_fork_without_releases() {
-        let dir = temp_dir("fork");
-        let seen = std::cell::RefCell::new(Vec::new());
-        let get = |o: &str, r: &str| {
-            seen.borrow_mut().push(format!("{o}/{r}"));
-            Ok(if o == "larpcity" { "[{\"tag_name\":\"v1\"}]".to_string() } else { "[]".to_string() })
-        };
-        let (json, fb) = fetch_with("en", "fork", "larp", Some(&dir), 10, &get).unwrap();
-        assert!(fb && json.contains("v1"));
-        assert_eq!(*seen.borrow(), ["fork/larp", "larpcity/larp"]);
-        // the flag survives the cache
-        let (_, fb) = fetch_with("en", "fork", "larp", Some(&dir), 11, &get).unwrap();
-        assert!(fb);
-        assert_eq!(seen.borrow().len(), 2);
-        // larpcity/larp itself never falls back
-        let (_, fb) = fetch_with("en", "larpcity", "larp", None, 10, &|_: &str, _: &str| Ok("[]".to_string())).unwrap();
-        assert!(!fb);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -918,7 +835,7 @@ mod tests {
         fetch_with("en", "o", "r", Some(&dir), 1000, &good).unwrap();
         let html = |_: &str, _: &str| Ok("<html>Please log in</html>".to_string());
         // stale cache: the old list is kept, the HTML is not written
-        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 5000, &html), Ok(("[1]".into(), false)));
+        assert_eq!(fetch_with("en", "o", "r", Some(&dir), 5000, &html), Ok("[1]".into()));
         let c = read_cache(&cache_file(&dir, "o", "r")).unwrap();
         assert_eq!((c.json.as_str(), c.fetched_at), ("[1]", 1000));
         // no cache: an error, and no cache file
@@ -948,18 +865,6 @@ mod tests {
     }
 
     #[test]
-    fn a_failing_fork_does_not_trigger_the_larpcity_fallback() {
-        let seen = std::cell::RefCell::new(Vec::new());
-        let get = |o: &str, r: &str| {
-            seen.borrow_mut().push(format!("{o}/{r}"));
-            Err::<String, String>("HTTP 404".into())
-        };
-        let e = fetch_with("en", "fork", "larp", None, 1, &get).unwrap_err();
-        assert!(e.contains("HTTP 404"));
-        assert_eq!(*seen.borrow(), ["fork/larp"]);
-    }
-
-    #[test]
     fn cache_file_stays_inside_the_cache_dir() {
         let dir = Path::new("cache");
         for (o, r) in [("..", ".."), ("a/b", "c\\d"), ("../x", "y/../z")] {
@@ -968,10 +873,5 @@ mod tests {
             let name = p.file_name().unwrap().to_string_lossy().into_owned();
             assert!(!name.contains('/') && !name.contains('\\'), "{name}");
         }
-    }
-
-    #[test]
-    fn default_repo_matches_fallback() {
-        assert_eq!(crate::source::github_owner_repo(crate::source::DEFAULT_REPO), Some((DEFAULT_OWNER_REPO.0.into(), DEFAULT_OWNER_REPO.1.into())));
     }
 }

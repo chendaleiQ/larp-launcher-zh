@@ -1,21 +1,22 @@
-//! "Problem melden (GitHub-Issue)": a prefilled "new issue" page of the official larp repo,
-//! opened in the browser. Nothing is posted: the user reads, edits and submits it on GitHub.
+//! "Problem melden": a prefilled "new issue" page of the official larp repo, opened in the
+//! browser. Nothing is posted: the user reads, edits and submits it there (an account on larp's
+//! server is needed; without a sign-in the server may forget a long prefilled text).
 //!
 //! The repo's bug template is an issue form (`.github/ISSUE_TEMPLATE/bug_report.yml`), so the
-//! text goes into its fields by their ids as query parameters (GitHub prefills form fields that
-//! way; a `body` parameter is ignored for forms). The dropdowns (channel, console profile) and
+//! text goes into its fields as query parameters `field:<id>` (how Forgejo and Gitea prefill a
+//! form; a `body` parameter is ignored for forms). The dropdowns (channel, console profile) and
 //! the checklist are left to the user. Only offered when the larp folder's source repo is the
 //! official one (`source::OFFICIAL_REPOS`): reports about a fork's build belong to that fork.
 
 use crate::source;
 
 /// The new-issue page of the official repo.
-pub const NEW_ISSUE_URL: &str = "https://github.com/larpcity/larp/issues/new";
+pub const NEW_ISSUE_URL: &str = "https://git.larpcity.xyz/larpcity/larp/issues/new";
 
-/// The bug template of the official repo (an issue form).
-pub const BUG_TEMPLATE: &str = "bug_report.yml";
+/// The bug template of the official repo (an issue form), by its path as the server names it.
+pub const BUG_TEMPLATE: &str = ".github/ISSUE_TEMPLATE/bug_report.yml";
 
-/// The whole URL stays below this many characters (browsers and GitHub accept far longer ones,
+/// The whole URL stays below this many characters (browsers and the server accept far longer ones,
 /// but some shells and proxies cut at 8 KB).
 pub const URL_MAX: usize = 7500;
 
@@ -47,7 +48,7 @@ pub struct IssueFields {
     pub summary: String,
     /// `settings`: "Active Settings, Env Vars & Mods"
     pub settings: String,
-    /// `logs`: the log field (a text area; files are dropped onto it on GitHub)
+    /// `logs`: the log field (a text area; files are dropped onto it there)
     pub logs: String,
 }
 
@@ -70,11 +71,11 @@ fn url_of(f: &IssueFields) -> String {
     let mut url = format!("{NEW_ISSUE_URL}?template={}", encode(BUG_TEMPLATE));
     for (key, value) in [
         ("title", &f.title),
-        ("version", &f.version),
-        ("hardware", &f.hardware),
-        ("summary", &f.summary),
-        ("settings", &f.settings),
-        ("logs", &f.logs),
+        ("field:version", &f.version),
+        ("field:hardware", &f.hardware),
+        ("field:summary", &f.summary),
+        ("field:settings", &f.settings),
+        ("field:logs", &f.logs),
     ] {
         if !value.trim().is_empty() {
             url.push('&');
@@ -244,12 +245,12 @@ mod tests {
     fn url_names_template_and_fields() {
         let (url, cut) = issue_url(&fields(), URL_MAX);
         assert!(!cut);
-        assert!(url.starts_with("https://github.com/larpcity/larp/issues/new?template=bug_report.yml&title=%5BBug%5D"), "{url}");
-        assert!(url.contains("&version=a1b2c3d%20%C2%B7%20main"));
-        assert!(url.contains("&summary=Steps%3A%0A1.%20start"));
-        assert!(url.contains("&settings=LARP_PERF_OVERLAY%3D1"));
+        assert!(url.starts_with("https://git.larpcity.xyz/larpcity/larp/issues/new?template=.github%2FISSUE_TEMPLATE%2Fbug_report.yml&title=%5BBug%5D"), "{url}");
+        assert!(url.contains("&field:version=a1b2c3d%20%C2%B7%20main"));
+        assert!(url.contains("&field:summary=Steps%3A%0A1.%20start"));
+        assert!(url.contains("&field:settings=LARP_PERF_OVERLAY%3D1"));
         // an empty field is left out
-        assert!(!url.contains("&logs="));
+        assert!(!url.contains("&field:logs="));
         // no raw character that would end or split a parameter
         let query = url.split_once('?').unwrap().1;
         assert!(!query.contains(' ') && !query.contains('#') && !query.contains('\n'));
@@ -267,7 +268,7 @@ mod tests {
         assert!(url.contains(&encode("line number 1999 ")));
         assert!(!url.contains(&encode("line number 0 ")));
         // the other fields are whole
-        assert!(url.contains("&settings=LARP_PERF_OVERLAY%3D1"));
+        assert!(url.contains("&field:settings=LARP_PERF_OVERLAY%3D1"));
     }
 
     #[test]
@@ -278,7 +279,7 @@ mod tests {
         let (url, cut) = issue_url(&f, URL_MAX);
         assert!(cut);
         assert!(url.len() <= URL_MAX, "{}", url.len());
-        assert!(url.contains("&title=") && url.contains("&version="));
+        assert!(url.contains("&title=") && url.contains("&field:version="));
         // still valid UTF-8 percent sequences: no half character
         assert!(!url.contains("%C3&") && !url.ends_with("%C3"));
     }

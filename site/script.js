@@ -91,7 +91,7 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
     "features.title": "Alles rund um larp an einem Ort",
     "features.sub": "Keine Skripte, kein Dateien-Suchen. Der Launcher erledigt das Lästige und sichert, was er ersetzt.",
     "f.install.t": "Installieren &amp; aktualisieren",
-    "f.install.d": "Wähle eine fertige Version von GitHub – Größe, Release-Notes und Prüfsumme werden geprüft – oder aktualisiere mit einem Klick. Jede Installation sichert, was sie ersetzt; „Vorherige Version wiederherstellen“ holt es zurück.",
+    "f.install.d": "Wähle eine fertige larp-Version – Größe, Release-Notes und Prüfsumme werden geprüft – oder aktualisiere mit einem Klick. Jede Installation sichert, was sie ersetzt; „Vorherige Version wiederherstellen“ holt es zurück.",
     "f.build.t": "Jeden Branch bauen",
     "f.build.d": "Baue einen larp-Branch mit git und Rust auf deinem PC. Wähle weitere Branches (Forks) aus einer durchsuchbaren Liste mit Checkboxen, mehrere auf einmal, oder füge GitHub-Links in beliebiger Form ein. Der verwaltete Build-Ordner öffnet sich mit einem Klick, und ein Hinweis sagt dir, wenn sich die Quelle geändert hat und neu gebaut werden sollte.",
     "f.settings.t": "Einstellungen, die man versteht",
@@ -147,7 +147,7 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
     "faq.game.q": "Brauche ich das Spiel?",
     "faq.game.a": "<p>Ja. Du brauchst eine eigene legale Kopie des Spiels auf diesem PC. Der Launcher stellt das Spiel nicht bereit, lädt es nicht herunter und schaltet nichts frei – er richtet nur larp ein und startet es.</p>",
     "faq.official.q": "Ist das offiziell?",
-    "faq.official.a": "<p>Nein. Der larp Launcher ist ein unabhängiges Community-Tool. Er ist nicht mit LarpCity oder dem Publisher des Spiels verbunden und wird nicht von ihnen unterstützt, und dies ist nicht die Website des larp-Projekts. larp selbst findest du unter <a href=\"https://github.com/larpcity/larp\">github.com/larpcity/larp</a>.</p>",
+    "faq.official.a": "<p>Nein. Der larp Launcher ist ein unabhängiges Community-Tool. Er ist nicht mit LarpCity oder dem Publisher des Spiels verbunden und wird nicht von ihnen unterstützt, und dies ist nicht die Website des larp-Projekts. larp selbst findest du unter <a href=\"https://git.larpcity.xyz/larpcity/larp\">git.larpcity.xyz/larpcity/larp</a>.</p>",
     "faq.langs.q": "Welche Sprachen spricht er?",
     "faq.langs.a": "<p>Deutsch, Englisch, Spanisch, Französisch und brasilianisches Portugiesisch. Du kannst jederzeit in der Seitenleiste wechseln. Übersetzungen sind auf GitHub willkommen.</p>",
     "faq.req.q": "Was brauche ich zum Ausführen?",
@@ -182,8 +182,9 @@ const DONATE_URL = "https://buymeacoffee.com/jonathansigg";
   var ROADMAP = [
     { status: "done",
       pill: { en: "Done", de: "Fertig" },
-      title: { en: "Released in 0.5.0 to 0.5.5", de: "Erschienen in 0.5.0 bis 0.5.5" },
+      title: { en: "Released in 0.5.0 to 0.5.6", de: "Erschienen in 0.5.0 bis 0.5.6" },
       items: [
+        { en: "<strong>larp from its new server</strong>, git.larpcity.xyz; existing folders switch by themselves", de: "<strong>larp vom neuen Server</strong> git.larpcity.xyz; vorhandene Ordner stellen sich selbst um" },
         { en: "<strong>More mods in one click</strong>: zips with a mods folder and its data", de: "<strong>Mehr Mods mit einem Klick</strong>: Zips mit einem mods-Ordner samt Daten" },
         { en: "<strong>Crash help</strong>: the NVIDIA shader heap command that fits your PC", de: "<strong>Absturzhilfe</strong>: der NVIDIA-Befehl für den Shader-Speicher, der zu deinem PC passt" },
         { en: "<strong>Choose the screen</strong> the game opens on, with its own resolution (Windows)", de: "<strong>Bildschirm wählen</strong>, auf dem das Spiel startet, mit eigener Auflösung (Windows)" },

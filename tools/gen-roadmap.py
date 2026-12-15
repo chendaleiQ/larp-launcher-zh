@@ -13,7 +13,8 @@ T = {
         "title": "Roadmap",
         "sub": "What's done, what's being worked on, and what comes later",
         "cols": [
-            ("done", "Done", "0.5.5", [
+            ("done", "Done", "0.5.6", [
+                "larp from its new server, git.larpcity.xyz",
                 "More mods install with one click",
                 "Crash help: the NVIDIA command that fits your PC",
                 "Choose the screen the game opens on (Windows)",
@@ -21,7 +22,6 @@ T = {
                 "MFG Unlocker from the Mods page really switches on",
                 "Prepare the shaders before you play",
                 "Runtimes: check graphics files, fetch missing ones",
-                "larp's combined releases for AMD and Linux",
             ]),
             ("now", "Now", "0.5.x", [
                 "Settings profiles (“Performance” / “Quality”)",
@@ -45,7 +45,8 @@ T = {
         "title": "Roadmap",
         "sub": "Was fertig ist, woran gearbeitet wird und was später kommt",
         "cols": [
-            ("done", "Fertig", "0.5.5", [
+            ("done", "Fertig", "0.5.6", [
+                "larp vom neuen Server git.larpcity.xyz",
                 "Mehr Mods mit einem Klick installieren",
                 "Absturzhilfe: der passende NVIDIA-Befehl",
                 "Bildschirm für das Spiel wählen (Windows)",
@@ -53,7 +54,6 @@ T = {
                 "MFG Unlocker von der Mods-Seite wird wirklich aktiv",
                 "Shader vor dem Spielen vorbereiten",
                 "Runtimes: Grafik-Dateien prüfen, fehlende holen",
-                "larps gemeinsame Releases für AMD und Linux",
             ]),
             ("now", "Jetzt", "0.5.x", [
                 "Einstellungsprofile („Leistung“ / „Qualität“)",

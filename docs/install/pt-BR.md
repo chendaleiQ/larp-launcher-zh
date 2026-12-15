@@ -9,7 +9,7 @@ Do download à primeira execução, no Windows e no Linux. Os nomes dos botões 
 ## Do que você precisa
 
 - Sua própria cópia legal do jogo, como uma pasta que contém `game_scarlett_master.exe`. Nem o larp nem o launcher contêm ou baixam arquivos do jogo.
-- Uma placa de vídeo com pelo menos 6 GB de memória e driver atualizado. O que combina com a sua placa está no [guia de configuração](https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md) do larp (em inglês).
+- Uma placa de vídeo com pelo menos 6 GB de memória e driver atualizado. O que combina com a sua placa está no [guia de configuração](https://git.larpcity.xyz/larpcity/larp/src/branch/main/docs/setup-and-quickstart.md) do larp (em inglês).
 - Espaço para o larp e o cache de shaders: conte com cerca de 10 GB além do jogo, de preferência em um SSD.
 
 <a id="windows"></a>
@@ -101,5 +101,5 @@ No Linux, a primeira execução também configura o Proton. Isso leva alguns min
 - **Linux, “umu-run is required” ou “no Steam Proton installation found”:** falta concluir a etapa 1 ou 2 acima.
 - **Linux, sem HDR:** requer o KDE Plasma com Wayland. Ative o HDR da tela principal nas configurações do sistema e também em *Gráficos e tela* no launcher. O log mostra então `swap chain: HDR10`.
 - **Linux, a janela não abre:** inicie `./larp-launcher` em um terminal; ele diz qual biblioteca está faltando.
-- **O jogo trava ou fecha:** a página inicial mostra o código de saída e as causas conhecidas. Há mais no [guia de problemas](https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md) do larp (em inglês).
+- **O jogo trava ou fecha:** a página inicial mostra o código de saída e as causas conhecidas. Há mais no [guia de problemas](https://git.larpcity.xyz/larpcity/larp/src/branch/main/docs/troubleshooting-and-crashes.md) do larp (em inglês).
 - Ainda com problemas? [Abra uma issue](https://github.com/jonathansigg/larp-launcher/issues).

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.6
+
+**Please update:** larp's GitHub page is gone, and launchers up to 0.5.5 look for larp there.
+
+- **larp now comes from its own server, [git.larpcity.xyz](https://git.larpcity.xyz/larpcity/larp).** larp folders that used the GitHub address switch by themselves, also the branches of larp added to your own build; a build folder you already have stays in use. Other sources, such as your own fork on GitHub, stay as they are. A fork without releases shows larp's releases from the new server.
+- **Updating larp with the small update package works again.** larp's update packages now have a note beside the larp folder, and the launcher refused them with "no single larp folder". The note is left out now.
+- **Report a problem** opens the form on git.larpcity.xyz. You need an account there; sign in in the browser first, so the prefilled text is kept.
+
 ## 0.5.5
 
 - **More mods install with one click.** Many authors pack their zip like the larp folder, often inside one more folder (`CoolMod-1.2/mods/…`). The launcher refused those because it only looked at the top level. It now installs the whole content of the zip's `mods` folder, including data in subfolders, and finds a `.dll` or `.asi` that is directly in the zip's only folder. Files that are not for the game (readme, licences) are left out and named in the log. Updates keep data files you changed, and Delete removes what the launcher installed. Programs a mod brings along are never run; if its instructions ask for such a step, that stays with you.

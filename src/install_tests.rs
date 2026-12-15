@@ -152,7 +152,11 @@ fn zip_root_detects_top_folder() {
     assert!(zip_root("en", &mut open(&z)).is_err());
     make_zip(&z, &[("A/bin/a", b"x"), ("B/bin/b", b"y")]);
     assert!(zip_root("en", &mut open(&z)).is_err());
-    // a file outside the root
+    // a loose note beside the folder (larp's UPDATE zips)
+    make_zip(&z, &[("INSTALL-UPDATE.txt", b"n"), ("Larp/bin/larp.exe", b"x"), ("Larp/BUILD.txt", b"b")]);
+    assert_eq!(zip_root("en", &mut open(&z)).unwrap(), "Larp/");
+    assert!(strip_root("INSTALL-UPDATE.txt", "Larp/").is_none());
+    // a file in another folder
     make_zip(&z, &[("A/bin/larp.exe", b"x"), ("B/readme.txt", b"y")]);
     assert!(zip_root("en", &mut open(&z)).is_err());
     // no bin/ anywhere
@@ -1203,54 +1207,60 @@ fn download_space_counts_the_zip_on_the_install_volume() {
     let _ = fs::remove_dir_all(&d);
 }
 
-/// The real download path against GitHub, into a temp folder (never a larp folder). Run by
+/// The real download path against larp's server, into a temp folder (never a larp folder). Run by
 /// hand: `cargo test live_download -- --ignored --nocapture`.
 #[test]
-#[ignore = "network: downloads the smallest UPDATE zip from GitHub (about 6 MB)"]
-fn live_download_smallest_asset() {
-    let (json, fallback) = crate::releases::fetch_releases("en", "larpcity", "larp", false).unwrap();
+#[ignore = "network: downloads the newest UPDATE zip of larp"]
+fn live_download_newest_update() {
+    let (json, fallback) = crate::modhost::source_releases("en", crate::source::DEFAULT_REPO, false).unwrap();
     let all = crate::releases::parse_releases(&json);
-    let asset = all
-        .iter()
-        .filter_map(|r| r.update.as_ref())
-        .min_by_key(|a| a.size)
-        .expect("an UPDATE zip")
-        .clone();
-    println!("releases: {} (fallback {fallback}); smallest asset {} ({} bytes, sha256 {:?})", all.len(), asset.name, asset.size, asset.sha256);
+    let newest = crate::releases::visible(&all, crate::source::Line::Nvidia, false);
+    let asset = newest[0].update.clone().expect("an UPDATE zip");
+    assert!(asset.sha256.is_some(), "a checksum in the release notes");
+    println!("releases: {} (fallback {fallback}); newest update {} ({} bytes, sha256 {:?})", all.len(), asset.name, asset.size, asset.sha256);
     println!("url {}", asset.url);
-    // the hops as download() sees them (redirects off): at least one 3xx, every host allowed
+    let (host, _) = crate::source::split_https(crate::source::DEFAULT_REPO).unwrap();
+    let hosts = crate::modhost::download_hosts(&host);
+    // the hops as the download sees them (redirects off): every host allowed
     let agent = ureq::AgentBuilder::new().redirects(0).https_only(true).build();
     let mut url = asset.url.clone();
     let mut redirects = 0;
     let mut final_status = 0;
     for _ in 0..=MAX_HOPS {
-        let host = https_host(&url).expect("an https URL");
-        assert!(crate::modhost::download_hosts("github.com").contains(&host.as_str()), "host {host} is not on the allow-list");
+        let at = https_host(&url).expect("an https URL");
+        assert!(hosts.contains(&at.as_str()), "host {at} is not on the allow-list");
         let resp = agent.get(&url).call().unwrap();
         final_status = resp.status();
-        println!("hop: {host} -> HTTP {final_status}");
+        println!("hop: {at} -> HTTP {final_status}");
         if !(300..400).contains(&final_status) {
             break;
         }
         redirects += 1;
         let loc = resp.header("Location").unwrap_or("").to_string();
         println!("  Location host: {:?}", https_host(&loc));
-        url = next_hop(&url, &loc, &crate::modhost::download_hosts("github.com")).unwrap_or_else(|h| panic!("redirect to a host not on the allow-list: {h}"));
+        url = next_hop(&url, &loc, &hosts).unwrap_or_else(|h| panic!("redirect to a host not on the allow-list: {h}"));
     }
-    assert!(redirects >= 1, "redirects(0) must hand the 3xx back to us");
     assert!(redirects <= MAX_HOPS, "too many redirects");
     assert_eq!(final_status, 200);
     let d = tmp("live");
     let dest = d.join(&asset.name);
     let hops = std::cell::Cell::new(0u64);
     let started = std::time::Instant::now();
-    download("en", &asset, &dest, &|done, _| hops.set(done), &AtomicBool::new(false)).unwrap();
+    download_from(&host, "en", &asset, &dest, &|done, _| hops.set(done), &AtomicBool::new(false)).unwrap();
     println!("downloaded {} bytes in {:?}", hops.get(), started.elapsed());
     assert_eq!(fs::metadata(&dest).unwrap().len(), asset.size);
     verify_file("en", &dest, asset.size, asset.sha256.as_deref()).unwrap();
     println!("verified: size{}", if asset.sha256.is_some() { " and sha256" } else { " only (no digest)" });
     let mut archive = ZipArchive::new(std::io::BufReader::new(fs::File::open(&dest).unwrap())).unwrap();
     println!("zip root: {:?}", zip_root("en", &mut archive).unwrap());
+    drop(archive);
+    // and installed over a stand-in for a larp folder
+    let _h = Hooks::new();
+    let inst = d.join("larp");
+    fake_install(&inst);
+    install_zip("en", &inst, &dest, false, &|l| println!("{l}")).unwrap();
+    assert!(fs::metadata(inst.join("bin/larp.exe")).unwrap().len() > 1_000_000);
+    assert!(!inst.join("INSTALL-UPDATE.txt").exists());
     let _ = fs::remove_dir_all(&d);
 }
 

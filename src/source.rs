@@ -11,15 +11,25 @@ use std::process::Stdio;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// The repo larp comes from unless the user picks another.
-pub const DEFAULT_REPO: &str = "https://github.com/larpcity/larp";
+/// The repo larp comes from unless the user picks another: larp's own Git server.
+pub const DEFAULT_REPO: &str = "https://git.larpcity.xyz/larpcity/larp";
 
-/// larp's own Git server. For a few days in December 2026 larp was about to move there; its
-/// developers stayed on GitHub and keep this one as a mirror. Some providers block its address.
-pub const MIRROR_REPO: &str = "https://git.larpcity.xyz/larpcity/larp";
+/// larp's address until its GitHub account disappeared on 2026-12-15. Whatever still names it
+/// (a stored source, a typed address, BUILD-LOCAL.txt) is read as `DEFAULT_REPO` (`moved`).
+pub const OLD_REPO: &str = "https://github.com/larpcity/larp";
 
-/// Where larpcity/larp itself lives.
-pub const OFFICIAL_REPOS: [&str; 2] = [DEFAULT_REPO, MIRROR_REPO];
+/// The addresses of larpcity/larp itself.
+pub const OFFICIAL_REPOS: [&str; 2] = [DEFAULT_REPO, OLD_REPO];
+
+/// `repo`, or `DEFAULT_REPO` when it is larp's old address on GitHub.
+pub fn moved(repo: String) -> String {
+    let old = split_https(&repo).is_ok_and(|(host, path)| format!("https://{host}/{path}").eq_ignore_ascii_case(OLD_REPO));
+    if old { DEFAULT_REPO.to_string() } else { repo }
+}
+
+fn moved_repo<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    String::deserialize(d).map(moved)
+}
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -41,6 +51,7 @@ pub enum Line {
 /// An extra branch merged into the built branch.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct Extra {
+    #[serde(deserialize_with = "moved_repo")]
     pub repo: String,
     pub branch: String,
 }
@@ -48,6 +59,7 @@ pub struct Extra {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 #[serde(default)]
 pub struct Source {
+    #[serde(deserialize_with = "moved_repo")]
     pub repo: String,
     pub mode: Mode,
     pub release_tag: Option<String>,
@@ -173,21 +185,6 @@ pub fn validate_repo(lang: &str, url: &str, mode: Mode) -> Result<String, String
     Ok(format!("https://{host}/{path}"))
 }
 
-fn github_parts(host: &str, path: &str) -> Option<(String, String)> {
-    if host != "github.com" {
-        return None;
-    }
-    let mut seg = path.split('/');
-    let (owner, repo) = (seg.next()?, seg.next()?);
-    seg.next().is_none().then(|| (owner.to_string(), repo.to_string()))
-}
-
-/// `(owner, repo)` of a `https://github.com/<owner>/<repo>` URL (optional `.git` / trailing `/`).
-pub fn github_owner_repo(url: &str) -> Option<(String, String)> {
-    let (host, path) = split_https(url).ok()?;
-    github_parts(&host, &path)
-}
-
 /// A repo as the user typed it, normalized: the repo URL and the branch a GitHub
 /// `/tree/<branch>` URL names.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
@@ -267,10 +264,10 @@ pub fn parse_github_input(input: &str) -> Result<RepoInput, &'static str> {
 /// A repo field's text for `mode`: a GitHub repo in any form `parse_github_input` reads, or
 /// the address of a project on another site as `validate_repo` takes it: also without `https://`,
 /// in the form for SSH (`git@host:path`), and the page of a branch there (Gitea's
-/// `/src/branch/<branch>`, GitLab's `/-/tree/<branch>`).
+/// `/src/branch/<branch>`, GitLab's `/-/tree/<branch>`). larp's old address becomes its new one.
 pub fn normalize_repo(lang: &str, input: &str, mode: Mode) -> Result<RepoInput, String> {
     match parse_github_input(input) {
-        Ok(r) => Ok(r),
+        Ok(r) => Ok(RepoInput { repo: moved(r.repo), ..r }),
         Err("err.repo_github" | "err.repo_scheme" | "err.repo_invalid") if !names_github(input) => {
             let (url, branch) = other_host_url(input);
             validate_repo(lang, &url, mode).map(|repo| RepoInput { repo, branch })
@@ -331,15 +328,21 @@ pub fn is_official_repo(repo: &str) -> bool {
     normalize_repo("en", repo, Mode::Branch).is_ok_and(|r| OFFICIAL_REPOS.iter().any(|o| r.repo.eq_ignore_ascii_case(o)))
 }
 
-/// The GitHub page of `branch` in a GitHub `repo` (`https://github.com/<owner>/<repo>/tree/<branch>`);
-/// None for another host or an empty branch. `%` and `#` in the name are escaped.
-pub fn github_branch_url(repo: &str, branch: &str) -> Option<String> {
-    let (owner, name) = github_owner_repo(repo)?;
-    if branch.is_empty() {
+/// The page of `branch` in a `repo` on GitHub (`/tree/<branch>`) or on larp's own server
+/// (`/src/branch/<branch>`); None for another host or an empty branch. `%` and `#` in the name
+/// are escaped.
+pub fn branch_url(repo: &str, branch: &str) -> Option<String> {
+    let (host, path) = split_https(repo).ok()?;
+    let page = match host.as_str() {
+        "github.com" => "tree",
+        "git.larpcity.xyz" => "src/branch",
+        _ => return None,
+    };
+    if branch.is_empty() || path.split('/').count() != 2 {
         return None;
     }
     let branch = branch.replace('%', "%25").replace('#', "%23");
-    Some(format!("https://github.com/{owner}/{name}/tree/{branch}"))
+    Some(format!("https://{host}/{path}/{page}/{branch}"))
 }
 
 /// The stored branch source differs from what the installed local build was built from (repo,
@@ -380,13 +383,26 @@ pub fn managed_build_dir_in(base: &Path, repo: &str) -> PathBuf {
     base.join(&hex[..12])
 }
 
+/// The folder in `base` for `repo`. A clone made from larp's old address stays in use: it has
+/// the same commits, and a new one costs a long download and a full build.
+fn managed_build_dir_at(base: &Path, repo: &str) -> PathBuf {
+    let dir = managed_build_dir_in(base, repo);
+    if !dir.exists() && is_official_repo(repo) {
+        let old = managed_build_dir_in(base, OLD_REPO);
+        if old.is_dir() {
+            return old;
+        }
+    }
+    dir
+}
+
 /// The launcher-managed clone of `repo`: `%LOCALAPPDATA%\larp-launcher\build\<hash>`.
 pub fn managed_build_dir(repo: &str) -> PathBuf {
     let local = std::env::var_os("LOCALAPPDATA")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    managed_build_dir_in(&local.join("larp-launcher").join("build"), repo)
+    managed_build_dir_at(&local.join("larp-launcher").join("build"), repo)
 }
 
 fn strip_bom(text: &str) -> &str {
@@ -456,7 +472,7 @@ pub fn parse_build_local(text: &str) -> Option<LocalBuild> {
         .filter_map(|l| l.strip_prefix("Extra:"))
         .filter_map(|l| {
             let mut p = l.split_whitespace();
-            Some((p.next()?.to_string(), p.next()?.to_string(), p.next()?.to_string()))
+            Some((moved(p.next()?.to_string()), p.next()?.to_string(), p.next()?.to_string()))
         })
         .collect();
     let wanted_lines: Vec<&str> = text.lines().filter_map(|l| l.strip_prefix("Wanted:")).map(str::trim).collect();
@@ -465,7 +481,7 @@ pub fn parse_build_local(text: &str) -> Option<LocalBuild> {
             .iter()
             .filter_map(|l| {
                 let mut p = l.split_whitespace();
-                Some((p.next()?.to_string(), p.next()?.to_string()))
+                Some((moved(p.next()?.to_string()), p.next()?.to_string()))
             })
             .collect()
     });
@@ -473,7 +489,7 @@ pub fn parse_build_local(text: &str) -> Option<LocalBuild> {
         short: short.to_string(),
         subject: subject.to_string(),
         commit: value("Commit:"),
-        repo: value("Repo:"),
+        repo: value("Repo:").map(moved),
         branch: value("Branch:"),
         base: value("Base:"),
         extras,
@@ -860,19 +876,6 @@ mod tests {
     }
 
     #[test]
-    fn github_owner_repo_parses() {
-        let or = |u| github_owner_repo(u);
-        assert_eq!(
-            or("https://github.com/larpcity/larp.git"),
-            Some(("larpcity".to_string(), "larp".to_string()))
-        );
-        assert_eq!(or("https://GitHub.com/a/b/"), Some(("a".to_string(), "b".to_string())));
-        assert_eq!(or("https://gitlab.com/a/b"), None);
-        assert_eq!(or("https://github.com/a"), None);
-        assert_eq!(or("http://github.com/a/b"), None);
-    }
-
-    #[test]
     fn github_input_forms() {
         let ok = |s: &str| parse_github_input(s).unwrap();
         let plain = RepoInput { repo: "https://github.com/larpcity/larp".into(), branch: None };
@@ -933,7 +936,7 @@ mod tests {
     #[test]
     fn normalize_repo_per_mode() {
         let n = |s: &str, m| normalize_repo("en", s, m);
-        assert_eq!(n("larpcity/larp", Mode::Release).unwrap().repo, "https://github.com/larpcity/larp");
+        assert_eq!(n("larpcity/larp", Mode::Release).unwrap().repo, DEFAULT_REPO);
         let t = n("https://github.com/a/b/tree/x/y", Mode::Branch).unwrap();
         assert_eq!((t.repo.as_str(), t.branch.as_deref()), ("https://github.com/a/b", Some("x/y")));
         // other sites: for a branch and for releases
@@ -992,6 +995,41 @@ mod tests {
     }
 
     #[test]
+    fn larps_old_address_is_read_as_the_new_one() {
+        for r in [OLD_REPO, "https://github.com/LarpCity/Larp.git", "https://github.com/larpcity/larp/"] {
+            assert_eq!(moved(r.into()), DEFAULT_REPO, "{r}");
+        }
+        for r in [DEFAULT_REPO, "https://github.com/jonathansigg/larp", "https://github.com/larpcity/larp-fork", "", "larp"] {
+            assert_eq!(moved(r.into()), r);
+        }
+        // a source stored by an older launcher, with an extra branch of larp and one of a fork
+        let stored = format!(r#"{{"repo":"{OLD_REPO}","mode":"branch","branch":"main","extras":[{{"repo":"{OLD_REPO}","branch":"a"}},{{"repo":"https://github.com/x/larp","branch":"b"}}]}}"#);
+        let s: Source = serde_json::from_str(&stored).unwrap();
+        assert_eq!((s.repo.as_str(), s.extras[0].repo.as_str(), s.extras[1].repo.as_str()), (DEFAULT_REPO, DEFAULT_REPO, "https://github.com/x/larp"));
+        // a stored source without a repo keeps the default
+        assert_eq!(serde_json::from_str::<Source>("{}").unwrap().repo, DEFAULT_REPO);
+        // a build made from the old address is still that build
+        let built = parse_build_local(&format!("Gebaut aus git: a1b2c3d x\r\nRepo: {OLD_REPO}\r\nBranch: main\r\nExtra: {OLD_REPO} a 1234567\r\nWanted: {OLD_REPO} a\r\nWanted: https://github.com/x/larp b\r\n")).unwrap();
+        assert_eq!((built.repo.as_deref(), built.extras[0].0.as_str()), (Some(DEFAULT_REPO), DEFAULT_REPO));
+        assert!(!needs_rebuild(&s, Some(&built)));
+    }
+
+    #[test]
+    fn a_clone_from_the_old_address_stays_in_use() {
+        let base = std::env::temp_dir().join(format!("larp-launcher-oldclone-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (new, old) = (managed_build_dir_in(&base, DEFAULT_REPO), managed_build_dir_in(&base, OLD_REPO));
+        assert_eq!(managed_build_dir_at(&base, DEFAULT_REPO), new);
+        std::fs::create_dir_all(&old).unwrap();
+        assert_eq!(managed_build_dir_at(&base, DEFAULT_REPO), old);
+        let fork = "https://github.com/x/larp";
+        assert_eq!(managed_build_dir_at(&base, fork), managed_build_dir_in(&base, fork));
+        std::fs::create_dir_all(&new).unwrap();
+        assert_eq!(managed_build_dir_at(&base, DEFAULT_REPO), new);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
     fn official_repo_in_any_form() {
         for r in [DEFAULT_REPO, "larpcity/larp", "https://github.com/LarpCity/Larp.git", "github.com/larpcity/larp/tree/main", "git@github.com:larpcity/larp.git", "https://git.larpcity.xyz/larpcity/larp.git", "git.larpcity.xyz/LarpCity/larp"] {
             assert!(is_official_repo(r), "{r}");
@@ -1003,14 +1041,15 @@ mod tests {
     }
 
     #[test]
-    fn github_branch_page() {
+    fn branch_page() {
         assert_eq!(
-            github_branch_url("https://github.com/jonathansigg/larp", FIX).as_deref(),
+            branch_url("https://github.com/jonathansigg/larp", FIX).as_deref(),
             Some("https://github.com/jonathansigg/larp/tree/fix/ultrawide-cinematic-bars")
         );
-        assert_eq!(github_branch_url("https://github.com/a/b.git", "x#1%").as_deref(), Some("https://github.com/a/b/tree/x%231%25"));
-        assert_eq!(github_branch_url("https://gitlab.com/a/b", "main"), None);
-        assert_eq!(github_branch_url("https://github.com/a/b", ""), None);
+        assert_eq!(branch_url(DEFAULT_REPO, "fix/x").as_deref(), Some("https://git.larpcity.xyz/larpcity/larp/src/branch/fix/x"));
+        assert_eq!(branch_url("https://github.com/a/b.git", "x#1%").as_deref(), Some("https://github.com/a/b/tree/x%231%25"));
+        assert_eq!(branch_url("https://gitlab.com/a/b", "main"), None);
+        assert_eq!(branch_url("https://github.com/a/b", ""), None);
     }
 
     #[test]
@@ -1105,7 +1144,7 @@ mod tests {
             short: "abc1234".into(),
             subject: "Merge branch 'x' into y".into(),
             commit: Some("abc1234def".repeat(4)[..40].into()),
-            repo: Some("https://github.com/larpcity/larp".into()),
+            repo: Some(DEFAULT_REPO.into()),
             branch: Some("main".into()),
             base: Some("b".repeat(40)),
             extras: vec![

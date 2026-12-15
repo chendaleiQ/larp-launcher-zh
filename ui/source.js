@@ -10,7 +10,7 @@
 // top, main.rs start_build). The banner welcomes instead of checking for updates. A damaged
 // larp folder (app.damaged) is repaired by a release install; Branch waits for that.
 
-const DEFAULT_REPO = "https://github.com/larpcity/larp";
+const DEFAULT_REPO = "https://git.larpcity.xyz/larpcity/larp";
 // prerequisite (SourceInfo.prereqs field), its label, its id for the fixed download page
 // (open_prereq_link) and winget install (install_prereq_with_winget: the id, never the command),
 // the winget command shown for copying (build.rs winget_command, tested to match), the
@@ -305,10 +305,6 @@ function renderSource() {
   $("src-repo-official").classList.toggle("hidden", !official);
   $("src-repo-custom").classList.toggle("hidden", official);
   showKeepFocus($("src-repo-reset"), !official, $("src-repo-change"));
-  const sw = $("src-repo-switch");
-  // larp's mirror is in use: one click back to where larp is developed
-  setI18n(sw, "src.repo_switch", { host: new URL(DEFAULT_REPO).host });
-  showKeepFocus(sw, official && !editing && !sameRepo(s.repo, DEFAULT_REPO), $("src-repo-change"));
   showKeepFocus($("src-repo-change"), !editing, $("src-repo"));
   $("src-repo-edit").classList.toggle("hidden", !editing);
   // repo field: the typed text stays while it is being edited or was refused
@@ -514,7 +510,8 @@ function extraGroups(extras) {
   return groups;
 }
 
-const isGithubRepo = (repo) => /^https:\/\/github\.com\/[^/]+\/[^/]+$/i.test(repo);
+// The sites whose branch pages the launcher can open (source.rs branch_url).
+const hasBranchPage = (repo) => /^https:\/\/(github\.com|git\.larpcity\.xyz)\/[^/]+\/[^/]+$/i.test(repo);
 
 // One card per extra repo with its branches and "+ Branch hinzufügen"; the picker sits in the
 // card of its repo, or under the cards while a new repo is added. The cards are rebuilt only
@@ -596,7 +593,7 @@ function extraGroupCard(g, s) {
     const gap2 = document.createElement("span");
     gap2.className = "spacer";
     li.append(bn, gap2);
-    if (isGithubRepo(g.repo)) {
+    if (hasBranchPage(g.repo)) {
       const open = document.createElement("button");
       open.type = "button";
       open.className = "link small src-xgroup-open";
@@ -1562,9 +1559,6 @@ function initSource() {
     SRC.repoError = null;
     SRC.repoEditing = false;
     saveSource({ repo: DEFAULT_REPO }).then(() => $("src-repo-change").focus());
-  });
-  $("src-repo-switch").addEventListener("click", () => {
-    if (srcInfo()) saveSource({ repo: DEFAULT_REPO });
   });
   $("src-repo-change").addEventListener("click", askRepoChange);
   $("src-repo-done").addEventListener("click", () => closeRepoEdit(true));

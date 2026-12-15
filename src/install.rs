@@ -583,8 +583,9 @@ fn strip_root<'a>(name: &'a str, root: &str) -> Option<&'a str> {
 
 /// The top-level folder prefix (e.g. `"Larp/"`, or `""` when the zip has none) that holds
 /// `bin/larp.exe`, or, for an UPDATE zip without larp.exe, the one that holds `bin/`. Err
-/// `err.zip_layout` when there is none, more than one, or a file outside it; Err
-/// `err.zip_unsafe` for an unsafe entry.
+/// `err.zip_layout` when there is none, more than one, or a file in another folder; Err
+/// `err.zip_unsafe` for an unsafe entry. A loose file beside the folder is fine and never
+/// installed (`strip_root`): larp's UPDATE zips bring an `INSTALL-UPDATE.txt` there.
 pub fn zip_root<R: Read + Seek>(lang: &str, archive: &mut ZipArchive<R>) -> Result<String, String> {
     let files = checked_files(lang, archive)?;
     // the root a file implies when `below` follows it, at most one folder deep
@@ -623,7 +624,7 @@ pub fn zip_root<R: Read + Seek>(lang: &str, archive: &mut ZipArchive<R>) -> Resu
         return Err(layout());
     }
     let root = roots.remove(0);
-    if files.iter().any(|(_, n, _)| strip_root(n, &root).is_none()) {
+    if files.iter().any(|(_, n, _)| n.contains('/') && strip_root(n, &root).is_none()) {
         return Err(layout());
     }
     Ok(root)

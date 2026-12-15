@@ -1,6 +1,6 @@
 # larp Launcher: instructions for Claude
 
-Windows and Linux app (Tauri 2) that installs, updates and starts [larp](https://github.com/larpcity/larp) and manages its settings, mods and backups. Rust in `src/`, plain HTML/JS in `ui/` (no npm, no tauri-cli), website in `site/`.
+Windows and Linux app (Tauri 2) that installs, updates and starts [larp](https://git.larpcity.xyz/larpcity/larp) and manages its settings, mods and backups. Rust in `src/`, plain HTML/JS in `ui/` (no npm, no tauri-cli), website in `site/`.
 
 **Read first:** [docs/STATUS.md](docs/STATUS.md) (where things stand, what is open). Then, when needed:
 

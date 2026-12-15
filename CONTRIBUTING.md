@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. This is a small community tool for [larp](https://github.com/larpcity/larp); it is not affiliated with LarpCity.
+Thanks for helping. This is a small community tool for [larp](https://git.larpcity.xyz/larpcity/larp); it is not affiliated with LarpCity.
 
 ## Reporting a bug
 

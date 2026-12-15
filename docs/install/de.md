@@ -9,7 +9,7 @@ Vom Download bis zum ersten Start, für Windows und Linux. Die Namen der Knöpfe
 ## Was du brauchst
 
 - Deine eigene, legale Kopie des Spiels als Ordner, in dem `game_scarlett_master.exe` liegt. Weder larp noch der Launcher enthalten oder laden Spieldateien.
-- Eine Grafikkarte mit mindestens 6 GB Speicher und aktuellem Treiber. Was zu deiner Karte passt, steht in larps [Einrichtungsanleitung](https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md) (englisch).
+- Eine Grafikkarte mit mindestens 6 GB Speicher und aktuellem Treiber. Was zu deiner Karte passt, steht in larps [Einrichtungsanleitung](https://git.larpcity.xyz/larpcity/larp/src/branch/main/docs/setup-and-quickstart.md) (englisch).
 - Platz für larp und seinen Shader-Cache: Rechne mit etwa 10 GB zusätzlich zum Spiel, am besten auf einer SSD.
 
 <a id="windows"></a>
@@ -101,5 +101,5 @@ Unter Linux richtet der erste Start auch Proton ein. Das dauert ein paar Minuten
 - **Linux, „umu-run is required“ oder „no Steam Proton installation found“:** Schritt 1 oder 2 oben fehlt noch.
 - **Linux, kein HDR:** Das braucht KDE Plasma mit Wayland. Schalte HDR für deinen Hauptbildschirm in den Systemeinstellungen ein und im Launcher unter *Grafik & Anzeige*. Im Log steht dann `swap chain: HDR10`.
 - **Linux, das Fenster öffnet sich nicht:** Starte `./larp-launcher` in einem Terminal; dort steht, welche Bibliothek fehlt.
-- **Das Spiel stürzt ab:** Die Startseite zeigt den Fehlercode und bekannte Ursachen. Mehr steht in larps [Hilfe zu Abstürzen](https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md) (englisch).
+- **Das Spiel stürzt ab:** Die Startseite zeigt den Fehlercode und bekannte Ursachen. Mehr steht in larps [Hilfe zu Abstürzen](https://git.larpcity.xyz/larpcity/larp/src/branch/main/docs/troubleshooting-and-crashes.md) (englisch).
 - Kommst du nicht weiter? [Schreib ein Issue](https://github.com/jonathansigg/larp-launcher/issues).

@@ -368,7 +368,25 @@ fn a_source_on_an_unknown_site() {
     assert_eq!(source_list("en", &repo, &|_| Err("offline".into())).unwrap_err(), "offline");
 }
 
-/// GitHub's real list, and larp's mirror, which may be unreachable:
+#[test]
+fn a_fork_without_releases_shows_larps() {
+    use crate::source::{DEFAULT_REPO, OLD_REPO};
+    let fork = "https://github.com/x/larp";
+    let seen = std::cell::RefCell::new(Vec::new());
+    let get = |url: &str| {
+        seen.borrow_mut().push(url.to_string());
+        Ok(if url == DEFAULT_REPO { "[1]" } else { "[\n\n]\n" }.to_string())
+    };
+    assert_eq!(with_fallback(fork, &get), Ok(("[1]".into(), true)));
+    // larp's old address is asked for at the new one
+    assert_eq!(with_fallback(OLD_REPO, &get), Ok(("[1]".into(), false)));
+    assert_eq!(*seen.borrow(), [fork, DEFAULT_REPO, DEFAULT_REPO]);
+    // its own list never falls back, and an error stays one
+    assert_eq!(with_fallback(DEFAULT_REPO, &|_| Ok("[]".into())), Ok(("[]".into(), false)));
+    assert_eq!(with_fallback(fork, &|_| Err("HTTP 404".into())), Err("HTTP 404".into()));
+}
+
+/// larp's real list, by both addresses:
 /// `cargo test -- --ignored larps_releases_for_real`
 #[test]
 #[ignore = "network"]

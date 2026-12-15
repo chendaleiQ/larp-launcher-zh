@@ -679,7 +679,7 @@ fn sample_build() -> LocalBuild {
         short: "abc1234".into(),
         subject: "Merge branch 'fix' of https://github.com/a/b".into(),
         commit: Some("abc1234".to_string() + &"0".repeat(33)),
-        repo: Some("https://github.com/larpcity/larp".into()),
+        repo: Some(crate::source::DEFAULT_REPO.into()),
         branch: Some("main".into()),
         base: Some("b".repeat(40)),
         extras: vec![("https://github.com/a/b".into(), "fix".into(), "e".repeat(40))],

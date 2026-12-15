@@ -6,8 +6,8 @@
 // those that are on. After the session the card lists the screenshots taken meanwhile (Game Bar,
 // Windows' Screenshots folder, larp's captured frames) to tick for "Debug-Paket erstellen" (a zip
 // with logs, frame figures, system facts, versions, settings and report.md; names masked) and
-// "Bericht kopieren" (report.md). "Problem melden (GitHub-Issue)", also in the crash help, opens a
-// preview of the prefilled issue (every field editable), then GitHub's new-issue page in the
+// "Bericht kopieren" (report.md). "Problem melden", also in the crash help, opens a
+// preview of the prefilled issue (every field editable), then larp's new-issue page in the
 // browser: only for the official repo, and nothing is posted by the launcher.
 
 const DBG = {
@@ -30,7 +30,7 @@ const DBG_ISSUE_FIELDS = [
   ["logs", "dbg.field_logs", 10],
 ];
 
-// The GitHub URL stays under this length (issue.rs URL_MAX); the preview shows the count.
+// The URL stays under this length (issue.rs URL_MAX); the preview shows the count.
 const DBG_URL_MAX = 7500;
 
 function dbgTime(unix) {
@@ -236,10 +236,11 @@ function dbgIssueValues() {
 // The length of the URL the fields give (as issue.rs encodes them: UTF-8, %XX).
 function dbgUrlLength(values) {
   const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-  let n = "https://github.com/larpcity/larp/issues/new?template=bug_report.yml".length;
+  let n = "https://git.larpcity.xyz/larpcity/larp/issues/new?template=.github%2FISSUE_TEMPLATE%2Fbug_report.yml".length;
   for (const [field] of DBG_ISSUE_FIELDS) {
     const v = values[field] || "";
-    if (v.trim()) n += field.length + 2 + enc(v).length;
+    // "&title=" and "&field:<id>="
+    if (v.trim()) n += (field === "title" ? 0 : "field:".length) + field.length + 2 + enc(v).length;
   }
   return n;
 }

@@ -9,7 +9,7 @@ From the download to the first start, on Windows and on Linux. Button names are 
 ## What you need
 
 - Your own legal copy of the game, as a folder with `game_scarlett_master.exe` in it. Neither larp nor the launcher contains or downloads game files.
-- A graphics card with at least 6 GB of memory and a current driver. What suits your card is in larp's [setup guide](https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md).
+- A graphics card with at least 6 GB of memory and a current driver. What suits your card is in larp's [setup guide](https://git.larpcity.xyz/larpcity/larp/src/branch/main/docs/setup-and-quickstart.md).
 - Free space for larp and its shader cache: plan for about 10 GB besides the game, best on an SSD.
 
 <a id="windows"></a>
@@ -101,5 +101,5 @@ On Linux, the first start also sets up Proton. This takes a few minutes more, an
 - **Linux, "umu-run is required" or "no Steam Proton installation found":** steps 1 and 2 above are not complete.
 - **Linux, no HDR:** this needs KDE Plasma with Wayland. Switch HDR on for your main screen in the system settings, and in the launcher under *Graphics & display*. The log then says `swap chain: HDR10`.
 - **Linux, the window does not open:** start `./larp-launcher` in a terminal; it names a missing library.
-- **The game crashes:** the Start page shows the exit code and known causes. More is in larp's [troubleshooting guide](https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md).
+- **The game crashes:** the Start page shows the exit code and known causes. More is in larp's [troubleshooting guide](https://git.larpcity.xyz/larpcity/larp/src/branch/main/docs/troubleshooting-and-crashes.md).
 - Still stuck? [Open an issue](https://github.com/jonathansigg/larp-launcher/issues).

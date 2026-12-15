@@ -566,7 +566,7 @@ struct ReleaseList {
 /// Characters of the release notes a row carries.
 const NOTES_EXCERPT: usize = 600;
 
-/// The release list of the source's line and repo, cached (`fetch_releases`).
+/// The release list of the source's line and repo, cached (`modhost::source_releases`).
 fn releases_of(lang: &str, src: &Source, refresh: bool) -> Result<(Vec<releases::Release>, bool), String> {
     let (json, fallback) = modhost::source_releases(lang, &src.repo, refresh)?;
     Ok((releases::parse_releases(&json), fallback))
@@ -625,12 +625,12 @@ fn parse_repo(input: String) -> Result<source::RepoInput, String> {
     source::normalize_repo(&lang(), &input, source::Mode::Branch)
 }
 
-/// Opens the GitHub page of an extra branch (`source::github_branch_url`) in the browser.
+/// Opens the web page of an extra branch (`source::branch_url`) in the browser.
 #[tauri::command]
 async fn open_branch_page(repo: String, branch: String) -> Result<(), String> {
     blocking(move || {
         let lang = lang();
-        let url = source::github_branch_url(&repo, &branch)
+        let url = source::branch_url(&repo, &branch)
             .filter(|_| build::branch_ok(&branch))
             .ok_or_else(|| tr(&lang, "err.repo_github").to_string())?;
         crash::open_url(&url).map_err(|e| trf(&lang, "err.open_chat", &[("e", &e)]))
@@ -908,11 +908,12 @@ fn run_install(
     } else {
         install::check_download_space(lang, &dl, dir, asset.size)?;
         emit_line(app, &trf(lang, "msg.install_download", &[("name", &asset.name)]));
-        // from the source's own site, else from GitHub (larpcity/larp's list stands in for an empty one)
-        let host = source::split_https(&source_of(lang, dir).0.repo)
+        // from the source's own site, or larp's (its list stands in for an empty one), else from GitHub
+        let host = [source_of(lang, dir).0.repo.as_str(), source::DEFAULT_REPO]
+            .iter()
+            .filter_map(|r| source::split_https(r).ok())
             .map(|(h, _)| h)
-            .ok()
-            .filter(|h| install::https_host(&asset.url).as_ref() == Some(h))
+            .find(|h| install::https_host(&asset.url).as_ref() == Some(h))
             .unwrap_or_else(|| modhost::GITHUB.to_string());
         if asset.sha256.is_none() {
             emit_line(app, &trf(lang, "msg.install_no_checksum", &[("name", &asset.name)]));

@@ -323,23 +323,29 @@ pub fn releases(lang: &str, key: &str, forge: Option<Forge>, refresh: bool) -> R
 /// larpcity/larp's because the project has none. Cached in that form, so a site whose software
 /// must be found out first is asked only when the list is.
 pub fn source_releases(lang: &str, url: &str, refresh: bool) -> Result<(String, bool), String> {
-    let (host, path) = crate::source::split_https(url).map_err(|k| tr(lang, k).to_string())?;
-    let repo = Repo { host, path };
-    if !repo.ok() {
-        return Err(tr(lang, "err.repo_github").to_string());
-    }
-    if let (GITHUB, Some((owner, name))) = (repo.host.as_str(), repo.path.split_once('/')) {
-        return crate::releases::fetch_releases(lang, owner, name, refresh);
-    }
-    let mirror = repo.url().eq_ignore_ascii_case(crate::source::MIRROR_REPO);
-    let json = crate::releases::fetch_list(lang, repo.label(), &format!("source-{}", cache_name(&repo)), refresh, &|| {
-        let list = source_list(lang, &repo, &|url| ask(&repo.host, url));
-        // larp's mirror does not answer (or is blocked): GitHub has the same project's releases
-        if mirror { list.or_else(|_| Ok("[]".to_string())) } else { list }
-    })?;
-    if json.trim() == "[]" {
-        let (owner, name) = crate::releases::DEFAULT_OWNER_REPO;
-        return crate::releases::fetch_releases(lang, owner, name, refresh).map(|(j, _)| (j, true));
+    with_fallback(url, &|url| {
+        let (host, path) = crate::source::split_https(url).map_err(|k| tr(lang, k).to_string())?;
+        let repo = Repo { host, path };
+        if !repo.ok() {
+            return Err(tr(lang, "err.repo_github").to_string());
+        }
+        if let (GITHUB, Some((owner, name))) = (repo.host.as_str(), repo.path.split_once('/')) {
+            return crate::releases::fetch_repo_releases(lang, owner, name, refresh);
+        }
+        crate::releases::fetch_list(lang, repo.label(), &format!("source-{}", cache_name(&repo)), refresh, &|| {
+            source_list(lang, &repo, &|url| ask(&repo.host, url))
+        })
+    })
+}
+
+/// The list `get` gives for `url`; when it is empty and `url` is not larpcity/larp itself,
+/// larpcity/larp's, with true. A list that cannot be read stays an error.
+fn with_fallback(url: &str, get: &dyn Fn(&str) -> Result<String, String>) -> Result<(String, bool), String> {
+    let url = crate::source::moved(url.to_string());
+    let json = get(&url)?;
+    let empty = serde_json::from_str::<Vec<serde::de::IgnoredAny>>(&json).is_ok_and(|v| v.is_empty());
+    if empty && !crate::source::is_official_repo(&url) {
+        return get(crate::source::DEFAULT_REPO).map(|j| (j, true));
     }
     Ok((json, false))
 }

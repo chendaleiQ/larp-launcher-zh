@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/jonathansigg/larp-launcher/discussions
     about: Ask how something works or share tips
   - name: Problems inside larp itself
-    url: https://github.com/larpcity/larp/issues
+    url: https://git.larpcity.xyz/larpcity/larp/issues
     about: Crashes, rendering or performance issues of larp (not the launcher) go to the larp repository
   - name: Website & download
     url: https://larplauncher.app/

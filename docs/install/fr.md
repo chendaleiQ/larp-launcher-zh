@@ -9,7 +9,7 @@ Du téléchargement au premier lancement, sous Windows et sous Linux. Les noms d
 ## Ce qu’il vous faut
 
 - Votre propre copie légale du jeu, sous forme de dossier contenant `game_scarlett_master.exe`. Ni larp ni le launcher ne contiennent ou ne téléchargent de fichiers du jeu.
-- Une carte graphique avec au moins 6 Go de mémoire et un pilote à jour. Ce qui convient à votre carte se trouve dans le [guide d’installation](https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md) de larp (en anglais).
+- Une carte graphique avec au moins 6 Go de mémoire et un pilote à jour. Ce qui convient à votre carte se trouve dans le [guide d’installation](https://git.larpcity.xyz/larpcity/larp/src/branch/main/docs/setup-and-quickstart.md) de larp (en anglais).
 - De la place pour larp et son cache de shaders : prévoyez environ 10 Go en plus du jeu, de préférence sur un SSD.
 
 <a id="windows"></a>
@@ -101,5 +101,5 @@ Sous Linux, le premier lancement configure aussi Proton. Cela prend quelques min
 - **Linux, « umu-run is required » ou « no Steam Proton installation found » :** l’étape 1 ou 2 ci-dessus n’est pas terminée.
 - **Linux, pas de HDR :** il faut KDE Plasma avec Wayland. Activez le HDR de votre écran principal dans la configuration du système, ainsi que dans *Graphismes et affichage* du launcher. Le journal affiche alors `swap chain: HDR10`.
 - **Linux, la fenêtre ne s’ouvre pas :** lancez `./larp-launcher` dans un terminal ; il indique la bibliothèque manquante.
-- **Le jeu plante :** la page d’accueil affiche le code de sortie et les causes connues. Vous en trouverez plus dans le [guide de dépannage](https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md) de larp (en anglais).
+- **Le jeu plante :** la page d’accueil affiche le code de sortie et les causes connues. Vous en trouverez plus dans le [guide de dépannage](https://git.larpcity.xyz/larpcity/larp/src/branch/main/docs/troubleshooting-and-crashes.md) de larp (en anglais).
 - Toujours bloqué ? [Ouvrez une issue](https://github.com/jonathansigg/larp-launcher/issues).

@@ -4,7 +4,7 @@
 
 **[Website](https://larplauncher.app/)** · **[Download](https://github.com/jonathansigg/larp-launcher/releases/latest)** · **[Try the demo in your browser](https://larplauncher.app/demo/)**
 
-larp Launcher is a free, open-source launcher for Windows and Linux that installs, updates and starts [larp](https://github.com/larpcity/larp), a community project that runs a console game on PC, and manages its settings and mods. You need your own legal copy of the game; the launcher never ships or downloads game files. This is an independent community tool. It is unofficial and not affiliated with or endorsed by LarpCity or the game's publisher.
+larp Launcher is a free, open-source launcher for Windows and Linux that installs, updates and starts [larp](https://git.larpcity.xyz/larpcity/larp), a community project that runs a console game on PC, and manages its settings and mods. You need your own legal copy of the game; the launcher never ships or downloads game files. This is an independent community tool. It is unofficial and not affiliated with or endorsed by LarpCity or the game's publisher.
 
 ⭐ If the launcher helps you, a star on GitHub helps others find it. And if you like, you can [buy me a coffee ☕](https://buymeacoffee.com/jonathansigg) – the launcher is and stays free.
 
@@ -70,7 +70,7 @@ Requirements: Windows 10 or 11 (x64) with the WebView2 runtime (already on curre
 
 ## Roadmap
 
-![Roadmap: Done in 0.5.5, Now, Next and Later](docs/images/roadmap.svg)
+![Roadmap: Done in 0.5.6, Now, Next and Later](docs/images/roadmap.svg)
 
 The full list is in [ROADMAP.md](ROADMAP.md).
 
@@ -148,7 +148,7 @@ Windows releases are not code-signed at the moment, so Windows SmartScreen may w
 
 - Committers and reviewers: [jonathansigg](https://github.com/jonathansigg) (pull requests from others are reviewed before merging)
 - Approvers (each signing request): [jonathansigg](https://github.com/jonathansigg)
-- Privacy: see the [privacy policy](https://larplauncher.app/privacy.html). The launcher only contacts GitHub (updates, mods) and, if you sign in, your own Google Drive; nothing else is sent unless you ask for it.
+- Privacy: see the [privacy policy](https://larplauncher.app/privacy.html). The launcher only contacts larp's server git.larpcity.xyz (larp), GitHub (launcher updates, mods), the sites of the mods you choose and, if you sign in, your own Google Drive; nothing else is sent unless you ask for it.
 
 ## License
 

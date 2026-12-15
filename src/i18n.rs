@@ -249,11 +249,11 @@ static TEXTS: &[Row] = &[
         "Ignorado: {folder} é um link (junção ou symlink), os arquivos dentro dele não são instalados",
     ]),
     ("msg.install_no_checksum", [
-        "GitHub nennt für {name} keine Prüfsumme – geprüft wird nur die Größe",
-        "GitHub gives no checksum for {name} – only its size is checked",
-        "GitHub no indica suma de comprobación para {name} – solo se comprueba el tamaño",
-        "GitHub ne fournit pas de somme de contrôle pour {name} – seule la taille est vérifiée",
-        "O GitHub não informa checksum para {name} – só o tamanho é verificado",
+        "Für {name} ist keine Prüfsumme angegeben – geprüft wird nur die Größe",
+        "No checksum is given for {name} – only its size is checked",
+        "No se indica suma de comprobación para {name} – solo se comprueba el tamaño",
+        "Aucune somme de contrôle n’est fournie pour {name} – seule la taille est vérifiée",
+        "Nenhum checksum é informado para {name} – só o tamanho é verificado",
     ]),
     ("err.running", [
         "Spiel läuft – erst beenden",

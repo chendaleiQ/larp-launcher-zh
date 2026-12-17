@@ -155,6 +155,12 @@ fn only_public_addresses_are_connected_to() {
 fn downloads_stay_on_the_projects_host() {
     assert_eq!(download_hosts("codefloe.com"), ["codefloe.com"]);
     assert!(download_hosts(GITHUB).contains(&"release-assets.githubusercontent.com"));
+    // the file server of one mirror is its own rule, for files with a known sha256
+    assert_eq!(download_hosts("git.gtahub.st"), ["git.gtahub.st"]);
+    assert_eq!(storage_host("git.gtahub.st"), Some("lucia.st"));
+    for h in [GITHUB, "gitlab.com", "git.larpcity.xyz", "lucia.st", "x.git.gtahub.st"] {
+        assert_eq!(storage_host(h), None, "{h}");
+    }
 }
 
 // ---------------------------------------------------------------- what a site runs

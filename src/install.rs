@@ -465,7 +465,7 @@ fn expected_size(host: &str, listed: u64, announced: Option<&str>) -> Result<u64
 /// Downloads `asset` of a project on `host` to `dest`: streamed into `dest.part`, verified (size
 /// always, see `expected_size`; sha256 when known), then renamed. Only an `https://` address on
 /// `host` is accepted; redirects are followed by hand (at most 5) and only to its download hosts
-/// (`modhost::download_hosts`); `modhost::agent` refuses addresses that are not public.
+/// (`modhost::download_hosts`, and `storage_host` when the sha256 is known); `modhost::agent` refuses addresses that are not public.
 /// `progress(done, total)` is called about every MiB; setting `cancel` stops it. On any failure
 /// nothing is left at `dest.part`.
 pub fn download_from(
@@ -486,13 +486,21 @@ pub fn download_from(
         return Err(cancelled());
     }
     let agent = modhost::agent(host).build();
+    let mut hosts = modhost::download_hosts(host);
+    if asset.sha256.is_some() {
+        hosts.extend(modhost::storage_host(host));
+    }
     let mut url = asset.url.clone();
     let mut hops = 0;
     let resp = loop {
         let resp = match agent.get(&url).call() {
             Ok(r) => r,
             Err(ureq::Error::Status(code, _)) => return Err(failed(&format!("HTTP {code}"))),
-            Err(e) => return Err(failed(&e)),
+            Err(e) if host == GITHUB => return Err(failed(&e)),
+            Err(e) => {
+                let at = https_host(&url).unwrap_or_default();
+                return Err(trf(lang, "err.download_unreachable", &[("host", &at), ("e", &e.to_string())]));
+            }
         };
         let status = resp.status();
         if (300..400).contains(&status) {
@@ -501,7 +509,7 @@ pub fn download_from(
                 return Err(failed(&"too many redirects"));
             }
             let loc = resp.header("Location").unwrap_or("").to_string();
-            url = next_hop(&url, &loc, &modhost::download_hosts(host)).map_err(|h| refused(&h))?;
+            url = next_hop(&url, &loc, &hosts).map_err(|h| refused(&h))?;
             if cancel.load(Ordering::Relaxed) {
                 return Err(cancelled());
             }

@@ -574,6 +574,13 @@ static TEXTS: &[Row] = &[
         "Échec du téléchargement : {e}",
         "Falha no download: {e}",
     ]),
+    ("err.download_unreachable", [
+        "Download fehlgeschlagen: {host} ist nicht erreichbar. Entweder ist der Server ausgefallen, oder dein Internet-Anbieter oder ein Webschutz sperrt die Adresse; ob das so ist, zeigt dir die Seite im Browser. ({e})",
+        "Download failed: {host} cannot be reached. Either the server is down, or your internet provider or a web filter blocks the address; open it in the browser to see which. ({e})",
+        "Error en la descarga: no se puede acceder a {host}. O el servidor no funciona, o tu proveedor de internet o un filtro web bloquea la dirección; ábrela en el navegador para comprobarlo. ({e})",
+        "Échec du téléchargement : {host} est injoignable. Soit le serveur est en panne, soit ton fournisseur d’accès ou un filtre web bloque l’adresse ; ouvre-la dans le navigateur pour le savoir. ({e})",
+        "Falha no download: não foi possível acessar {host}. Ou o servidor está fora do ar, ou seu provedor de internet ou um filtro web bloqueia o endereço; abra-o no navegador para verificar. ({e})",
+    ]),
     ("err.download_host", [
         "Download-Adresse nicht erlaubt: {host}",
         "Download address not allowed: {host}",

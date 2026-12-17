@@ -213,6 +213,13 @@ pub fn download_hosts(host: &str) -> Vec<&str> {
     }
 }
 
+/// Where else the files of a project on `host` are kept: GTA HUB (copies of larp's and other
+/// repositories) sends every download to a server of its own with another name. Only for a file
+/// whose sha256 the release list on `host` itself gives, so that server cannot swap it.
+pub fn storage_host(host: &str) -> Option<&'static str> {
+    (host == "git.gtahub.st").then_some("lucia.st")
+}
+
 /// An API's answer.
 struct Answer {
     status: u16,

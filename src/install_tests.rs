@@ -1207,6 +1207,27 @@ fn download_space_counts_the_zip_on_the_install_volume() {
     let _ = fs::remove_dir_all(&d);
 }
 
+/// The mirror's redirect to its file server: refused without a sha256, followed with one (where
+/// the network blocks that server, the message says that it cannot be reached). By hand:
+/// `cargo test mirror_sends -- --ignored --nocapture`.
+#[test]
+#[ignore = "network: asks git.gtahub.st"]
+fn mirror_sends_downloads_to_its_file_server() {
+    let url = "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp";
+    let (json, _) = crate::modhost::source_releases("en", url, false).unwrap();
+    let all = crate::releases::parse_releases(&json);
+    let asset = crate::releases::visible(&all, crate::source::Line::Linux, false)[0].update.clone().unwrap();
+    assert!(asset.sha256.is_some());
+    let d = tmp("mirror");
+    let go = |a: &Asset| download_from("git.gtahub.st", "en", a, &d.join("a.zip"), &|_, _| {}, &AtomicBool::new(false));
+    let e = go(&Asset { sha256: None, ..asset.clone() }).unwrap_err();
+    assert!(e.contains("not allowed: lucia.st"), "{e}");
+    let r = go(&asset);
+    println!("{} {r:?}", asset.name);
+    assert!(r.is_ok() || r.unwrap_err().contains("lucia.st cannot be reached"));
+    let _ = fs::remove_dir_all(&d);
+}
+
 /// The real download path against larp's server, into a temp folder (never a larp folder). Run by
 /// hand: `cargo test live_download -- --ignored --nocapture`.
 #[test]

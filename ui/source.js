@@ -10,7 +10,7 @@
 // top, main.rs start_build). The banner welcomes instead of checking for updates. A damaged
 // larp folder (app.damaged) is repaired by a release install; Branch waits for that.
 
-const DEFAULT_REPO = "https://git.larpcity.xyz/larpcity/larp";
+const DEFAULT_REPO = "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp";
 // prerequisite (SourceInfo.prereqs field), its label, its id for the fixed download page
 // (open_prereq_link) and winget install (install_prereq_with_winget: the id, never the command),
 // the winget command shown for copying (build.rs winget_command, tested to match), the
@@ -302,9 +302,12 @@ function renderSource() {
   setRaw(name, repoShort(s.repo));
   name.title = s.repo;
   $("src-repo-card").classList.toggle("custom", !official);
+  // the default is a copy of larp's own page and says so
+  const isDefault = sameRepo(s.repo, DEFAULT_REPO);
   $("src-repo-official").classList.toggle("hidden", !official);
+  setI18n($("src-repo-official"), isDefault ? "src.repo_mirror" : "src.repo_official");
   $("src-repo-custom").classList.toggle("hidden", official);
-  showKeepFocus($("src-repo-reset"), !official, $("src-repo-change"));
+  showKeepFocus($("src-repo-reset"), !isDefault, $("src-repo-change"));
   showKeepFocus($("src-repo-change"), !editing, $("src-repo"));
   $("src-repo-edit").classList.toggle("hidden", !editing);
   // repo field: the typed text stays while it is being edited or was refused
@@ -511,7 +514,7 @@ function extraGroups(extras) {
 }
 
 // The sites whose branch pages the launcher can open (source.rs branch_url).
-const hasBranchPage = (repo) => /^https:\/\/(github\.com|git\.larpcity\.xyz)\/[^/]+\/[^/]+$/i.test(repo);
+const hasBranchPage = (repo) => /^https:\/\/(github\.com|git\.larpcity\.xyz|git\.gtahub\.st)\/[^/]+\/[^/]+$/i.test(repo);
 
 // One card per extra repo with its branches and "+ Branch hinzufügen"; the picker sits in the
 // card of its repo, or under the cards while a new repo is added. The cards are rebuilt only

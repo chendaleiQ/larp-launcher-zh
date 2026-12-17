@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **larp installs from GTA HUB's copy** (`https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp`, entered on the Source page). The copy keeps its files on another server, lucia.st, which the launcher refused. It is now allowed for that copy only, and only for files whose checksum is in the release notes. It is a community mirror, not larp's own page; git.larpcity.xyz stays the default.
+- **larp now comes from [GTA HUB's copy](https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp) by default.** It is a read-only community mirror of larp's own page git.larpcity.xyz, with the same releases. New larp folders use it, and folders that still have the old GitHub address. A folder set to git.larpcity.xyz keeps that; *Use the default source* on the Source page switches it. Problem reports still go to git.larpcity.xyz.
+- The mirror keeps its files on another server, lucia.st. The launcher downloads from there only for this mirror, and only files whose checksum is in the release notes.
 - When a download server cannot be reached, the launcher names it and says that the internet provider or a web filter may block it.
 
 ## 0.5.6

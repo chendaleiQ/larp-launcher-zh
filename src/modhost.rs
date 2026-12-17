@@ -77,7 +77,7 @@ impl Repo {
     fn known_forge(&self) -> Option<Forge> {
         match self.host.as_str() {
             "gitlab.com" => Some(Forge::GitLab),
-            "codeberg.org" | "git.larpcity.xyz" => Some(Forge::Gitea),
+            "codeberg.org" | "git.larpcity.xyz" | "git.gtahub.st" => Some(Forge::Gitea),
             _ => None,
         }
     }

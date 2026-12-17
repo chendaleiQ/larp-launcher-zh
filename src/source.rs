@@ -11,15 +11,20 @@ use std::process::Stdio;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// The repo larp comes from unless the user picks another: larp's own Git server.
-pub const DEFAULT_REPO: &str = "https://git.larpcity.xyz/larpcity/larp";
+/// The repo larp comes from unless the user picks another: GTA HUB's read-only copy of
+/// `HOME_REPO`, kept in step by its operators. Its downloads need a known sha256
+/// (`modhost::storage_host`).
+pub const DEFAULT_REPO: &str = "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp";
+
+/// larp's own Git server, where it is developed and problems are reported.
+pub const HOME_REPO: &str = "https://git.larpcity.xyz/larpcity/larp";
 
 /// larp's address until its GitHub account disappeared on 2026-12-15. Whatever still names it
 /// (a stored source, a typed address, BUILD-LOCAL.txt) is read as `DEFAULT_REPO` (`moved`).
 pub const OLD_REPO: &str = "https://github.com/larpcity/larp";
 
-/// The addresses of larpcity/larp itself.
-pub const OFFICIAL_REPOS: [&str; 2] = [DEFAULT_REPO, OLD_REPO];
+/// The addresses of larpcity/larp itself, its copy at GTA HUB included (the same commits and files).
+pub const OFFICIAL_REPOS: [&str; 3] = [DEFAULT_REPO, HOME_REPO, OLD_REPO];
 
 /// `repo`, or `DEFAULT_REPO` when it is larp's old address on GitHub.
 pub fn moved(repo: String) -> String {
@@ -321,21 +326,21 @@ pub fn dedup_extras(extras: Vec<Extra>) -> Vec<Extra> {
     out
 }
 
-/// The repo is larpcity/larp, the project the launcher is built for, on its own server or on
-/// GitHub (any form `normalize_repo` reads, case ignored). Another repo (a fork) may not fit the launcher's mods and settings, so
+/// The repo is larpcity/larp, the project the launcher is built for, on its own server, on
+/// GitHub or as GTA HUB's copy (any form `normalize_repo` reads, case ignored). Another repo (a fork) may not fit the launcher's mods and settings, so
 /// the Source card asks before it is changed and marks it while it is in use.
 pub fn is_official_repo(repo: &str) -> bool {
     normalize_repo("en", repo, Mode::Branch).is_ok_and(|r| OFFICIAL_REPOS.iter().any(|o| r.repo.eq_ignore_ascii_case(o)))
 }
 
 /// The page of `branch` in a `repo` on GitHub (`/tree/<branch>`) or on larp's own server
-/// (`/src/branch/<branch>`); None for another host or an empty branch. `%` and `#` in the name
+/// or GTA HUB (`/src/branch/<branch>`); None for another host or an empty branch. `%` and `#` in the name
 /// are escaped.
 pub fn branch_url(repo: &str, branch: &str) -> Option<String> {
     let (host, path) = split_https(repo).ok()?;
     let page = match host.as_str() {
         "github.com" => "tree",
-        "git.larpcity.xyz" => "src/branch",
+        "git.larpcity.xyz" | "git.gtahub.st" => "src/branch",
         _ => return None,
     };
     if branch.is_empty() || path.split('/').count() != 2 {
@@ -383,14 +388,13 @@ pub fn managed_build_dir_in(base: &Path, repo: &str) -> PathBuf {
     base.join(&hex[..12])
 }
 
-/// The folder in `base` for `repo`. A clone made from larp's old address stays in use: it has
+/// The folder in `base` for `repo`. A clone made from another address of larp stays in use: it has
 /// the same commits, and a new one costs a long download and a full build.
 fn managed_build_dir_at(base: &Path, repo: &str) -> PathBuf {
     let dir = managed_build_dir_in(base, repo);
     if !dir.exists() && is_official_repo(repo) {
-        let old = managed_build_dir_in(base, OLD_REPO);
-        if old.is_dir() {
-            return old;
+        if let Some(other) = OFFICIAL_REPOS.iter().map(|r| managed_build_dir_in(base, r)).find(|d| d.is_dir()) {
+            return other;
         }
     }
     dir
@@ -999,7 +1003,8 @@ mod tests {
         for r in [OLD_REPO, "https://github.com/LarpCity/Larp.git", "https://github.com/larpcity/larp/"] {
             assert_eq!(moved(r.into()), DEFAULT_REPO, "{r}");
         }
-        for r in [DEFAULT_REPO, "https://github.com/jonathansigg/larp", "https://github.com/larpcity/larp-fork", "", "larp"] {
+        // who chose larp's own server keeps it
+        for r in [DEFAULT_REPO, HOME_REPO, "https://github.com/jonathansigg/larp", "https://github.com/larpcity/larp-fork", "", "larp"] {
             assert_eq!(moved(r.into()), r);
         }
         // a source stored by an older launcher, with an extra branch of larp and one of a fork
@@ -1022,6 +1027,10 @@ mod tests {
         assert_eq!(managed_build_dir_at(&base, DEFAULT_REPO), new);
         std::fs::create_dir_all(&old).unwrap();
         assert_eq!(managed_build_dir_at(&base, DEFAULT_REPO), old);
+        let home = managed_build_dir_in(&base, HOME_REPO);
+        std::fs::create_dir_all(&home).unwrap();
+        assert_eq!(managed_build_dir_at(&base, DEFAULT_REPO), home);
+        assert_eq!(managed_build_dir_at(&base, HOME_REPO), home);
         let fork = "https://github.com/x/larp";
         assert_eq!(managed_build_dir_at(&base, fork), managed_build_dir_in(&base, fork));
         std::fs::create_dir_all(&new).unwrap();
@@ -1031,10 +1040,10 @@ mod tests {
 
     #[test]
     fn official_repo_in_any_form() {
-        for r in [DEFAULT_REPO, "larpcity/larp", "https://github.com/LarpCity/Larp.git", "github.com/larpcity/larp/tree/main", "git@github.com:larpcity/larp.git", "https://git.larpcity.xyz/larpcity/larp.git", "git.larpcity.xyz/LarpCity/larp"] {
+        for r in [DEFAULT_REPO, "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp.git", "larpcity/larp", "https://github.com/LarpCity/Larp.git", "github.com/larpcity/larp/tree/main", "git@github.com:larpcity/larp.git", "https://git.larpcity.xyz/larpcity/larp.git", "git.larpcity.xyz/LarpCity/larp"] {
             assert!(is_official_repo(r), "{r}");
         }
-        for r in ["jonathansigg/larp", "https://github.com/larpcity/larp-fork", "https://gitlab.com/larpcity/larp", "", "larp"] {
+        for r in ["jonathansigg/larp", "https://github.com/larpcity/larp-fork", "https://gitlab.com/larpcity/larp", "https://git.gtahub.st/someone/larp", "", "larp"] {
             assert!(!is_official_repo(r), "{r}");
         }
         assert!(is_official_repo(&Source::default().repo));
@@ -1046,7 +1055,8 @@ mod tests {
             branch_url("https://github.com/jonathansigg/larp", FIX).as_deref(),
             Some("https://github.com/jonathansigg/larp/tree/fix/ultrawide-cinematic-bars")
         );
-        assert_eq!(branch_url(DEFAULT_REPO, "fix/x").as_deref(), Some("https://git.larpcity.xyz/larpcity/larp/src/branch/fix/x"));
+        assert_eq!(branch_url(HOME_REPO, "fix/x").as_deref(), Some("https://git.larpcity.xyz/larpcity/larp/src/branch/fix/x"));
+        assert_eq!(branch_url(DEFAULT_REPO, "main").unwrap(), format!("{DEFAULT_REPO}/src/branch/main"));
         assert_eq!(branch_url("https://github.com/a/b.git", "x#1%").as_deref(), Some("https://github.com/a/b/tree/x%231%25"));
         assert_eq!(branch_url("https://gitlab.com/a/b", "main"), None);
         assert_eq!(branch_url("https://github.com/a/b", ""), None);

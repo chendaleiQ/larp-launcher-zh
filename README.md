@@ -148,7 +148,7 @@ Windows releases are not code-signed at the moment, so Windows SmartScreen may w
 
 - Committers and reviewers: [jonathansigg](https://github.com/jonathansigg) (pull requests from others are reviewed before merging)
 - Approvers (each signing request): [jonathansigg](https://github.com/jonathansigg)
-- Privacy: see the [privacy policy](https://larplauncher.app/privacy.html). The launcher only contacts larp's server git.larpcity.xyz (larp), GitHub (launcher updates, mods), the sites of the mods you choose and, if you sign in, your own Google Drive; nothing else is sent unless you ask for it.
+- Privacy: see the [privacy policy](https://larplauncher.app/privacy.html). The launcher only contacts GTA HUB's mirror of larp (git.gtahub.st, files from lucia.st; up to version 0.5.6 larp's own server git.larpcity.xyz), GitHub (launcher updates, mods), the sites of the mods you choose and, if you sign in, your own Google Drive; nothing else is sent unless you ask for it.
 
 ## License
 

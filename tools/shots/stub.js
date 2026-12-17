@@ -182,7 +182,7 @@
   /* ---------- installations ---------- */
 
   const SOURCE_RELEASE = {
-    repo: "https://git.larpcity.xyz/larpcity/larp",
+    repo: "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp",
     mode: "release",
     release_tag: "v1.3.0",
     show_test: false,
@@ -192,14 +192,14 @@
     build_dir: null,
   };
   const SOURCE_BRANCH = {
-    repo: "https://git.larpcity.xyz/larpcity/larp",
+    repo: "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp",
     mode: "branch",
     release_tag: null,
     show_test: false,
     line: "nvidia",
     branch: "main",
     extras: [
-      { repo: "https://git.larpcity.xyz/larpcity/larp", branch: "feat/hdr-tonemap" },
+      { repo: "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp", branch: "feat/hdr-tonemap" },
       { repo: "https://github.com/larp-community/larp", branch: "fix/stream-pool" },
     ],
     build_dir: null,
@@ -372,7 +372,7 @@
 
   const BUILD_LINES = [
     [false, LANG === "de" ? "==> Quelle: main + 2 Erweiterungen (larpcity/larp)" : "==> Source: main + 2 extensions (larpcity/larp)"],
-    [true, "From https://git.larpcity.xyz/larpcity/larp"],
+    [true, "From https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp"],
     [true, "   4f2c9e1..a9d03b7  main       -> origin/main"],
     [true, " * [new branch]      feat/hdr-tonemap -> origin/feat/hdr-tonemap"],
     [true, "Updating 4f2c9e1..a9d03b7"],
@@ -596,11 +596,11 @@
             short: "a9d03b7",
             subject: "pager: stream pool limits per card",
             commit: "a9d03b7e51c2f04d8b6a1c93e7f25d0b4c8e1f62",
-            repo: "https://git.larpcity.xyz/larpcity/larp",
+            repo: "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp",
             branch: "main",
             base: "v1.3.0",
             extras: [
-              ["https://git.larpcity.xyz/larpcity/larp", "feat/hdr-tonemap", "5e7a210"],
+              ["https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp", "feat/hdr-tonemap", "5e7a210"],
               ["https://github.com/larp-community/larp", "fix/stream-pool", "c03f9d4"],
             ],
             wanted: null,
@@ -617,7 +617,7 @@
       official_repo: true,
     }),
     set_source: () => null,
-    parse_repo: (a) => a.url || a.repo || "https://git.larpcity.xyz/larpcity/larp",
+    parse_repo: (a) => a.url || a.repo || "https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp",
     list_releases: () => RELEASES,
     list_branches: () => ["main", "feat/hdr-tonemap", "fix/stream-pool", "exp/vrs", "release/1.3"],
     check_source_updates: () => ({ kind: "release", newer_tag: null, commits: [], extras_changed: [], note: null }),

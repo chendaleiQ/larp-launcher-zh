@@ -11,8 +11,9 @@ What is not obvious from the code. Each source file starts with a comment that d
 | Install, update, releases | `install`, `releases`, `update`, `source`, `joblock` | `source.js` |
 | Build larp from a branch | `build` | `source.js` |
 | Several installations | `installs` | `installs.js` |
-| Start the game, prepare shaders | `launch`, `prepare`, `gamedir`, `gamepads` | `app.js`, `prepare.js`, `gamepads.js` |
-| Settings | `settings`, `stores`, `ini`, `options`, `firststart`, `titlevalues` | `app.js`, `titlevalue.js`, `larp-settings-i18n.js` (generated) |
+| Start the game, prepare shaders | `launch`, `prepare`, `procs` (find and stop larp), `gamedir`, `gamepads` | `app.js`, `prepare.js`, `gamepads.js` |
+| Screen the game opens on (Windows) | `screen` | `screen.js`, `rendersize.js` |
+| Settings | `settings`, `stores`, `ini`, `options`, `firststart`, `titlevalues` | `app.js`, `titlevalue.js`, `larp-settings-i18n.js` (generated), `setting-texts-extra.js` |
 | Key mapping | `controls` | `controls.js` |
 | Recommendations | `recommend` (hardware), `adapted` (learned from logs, per installation) | `recommend.js` |
 | Mods, VISE, load order | `mods`, `custom_mods`, `modhost`, `modgit`, `catalog`, `bundle`, `vise_scripts`, `loadorder` | `mods.js`, `catalog.js`, `loadorder.js` |
@@ -22,7 +23,7 @@ What is not obvious from the code. Each source file starts with a comment that d
 | AI help | `aiagents`, `aifix`, `aihelp`, `ai/` | `aiagents.js`, `aifix.js`, `aihelp.js` |
 | PC checks, runtimes | `hardware`, `pagefile`, `rebar`, `runtimes` | `syscheck.js`, `pagefile.js`, `rebar.js`, `runtimes.js` |
 | Linux | `linux` (start through run.sh: `launch`) | `.windows-only` in `style.css` |
-| Launcher itself | `selfupdate`, `uninstall`, `i18n`, `durable`, `paths` | `selfupdate.js`, `uninstall.js`, `i18n.js`, `langpicker.js` |
+| Launcher itself | `selfupdate`, `uninstall`, `i18n`, `durable`, `paths` | `selfupdate.js`, `uninstall.js`, `i18n.js`, `langpicker.js`, `flags.js`, `nav.js` (pages), `cselect.js` (dropdowns) |
 
 ## Where things are stored
 
@@ -40,6 +41,8 @@ cargo build --release
 cargo test
 cargo clippy --all-targets
 python -I -m unittest discover -s tools/shots -p "test_*.py"
+python -I tools/demo/test_demo.py
+node --check ui/<changed file>.js
 ```
 
 - The Google Drive client comes from the environment variables `LARP_GOOGLE_CLIENT_ID` and `LARP_GOOGLE_CLIENT_SECRET` at build time (repository secrets in CI). Without them the build works and Drive shows as unavailable. Never print them.
@@ -68,7 +71,8 @@ python -I -m unittest discover -s tools/shots -p "test_*.py"
 5. `git tag -a vX.Y.Z -m "larp Launcher X.Y.Z"`, push the tag. `release.yml` builds and publishes; a tag with `-` becomes a prerelease.
 6. Check the release: `larp-launcher.exe`, `larp-launcher-vX.Y.Z.exe` and a `.sha256` for each; compare the hash yourself (`sha256sum -c` may reject the file's format).
 7. (On hold: larp's GitHub page answers 404 since 2026-12-15, nobody can read the post. larp's new home https://git.larpcity.xyz/larpcity/larp has no discussions.) Update the post [larpcity/larp discussion 4401](https://github.com/larpcity/larp/discussions/4401) (id `D_kwDOWH0Nxs4Ar6IF`): a new "What's new in vX.Y.Z" section above the previous one, with screenshots (`gh api graphql`, `updateDiscussion`). Add a short comment too (`addDiscussionComment`), because an edit alone does not bump it. Never a new post, except for something like v1.0.
-8. Update [STATUS.md](STATUS.md).
+8. If the PortWatch listing is live (see [portwatch/listing.md](portwatch/listing.md)): its version and release URL.
+9. Update [STATUS.md](STATUS.md).
 
 ## Pitfalls
 

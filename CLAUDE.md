@@ -8,6 +8,7 @@ Windows and Linux app (Tauri 2) that installs, updates and starts [larp](https:/
 - [CONTRIBUTING.md](CONTRIBUTING.md): house rules for code and translations
 - [tools/shots/README.md](tools/shots/README.md): screenshots and demo GIF
 - [docs/google-oauth-setup.md](docs/google-oauth-setup.md): the Google Drive client
+- [docs/portwatch/listing.md](docs/portwatch/listing.md): the PortWatch listing (form texts, images); keep it in step with the app
 - `docs/superpowers/`: the original designs and plans (history; the code has moved on)
 
 ## Keeping this knowledge current

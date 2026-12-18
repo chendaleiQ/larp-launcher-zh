@@ -1,8 +1,11 @@
 # Status
 
-Last updated: 2026-12-17. Update this file at the end of every piece of work (see [CLAUDE.md](../CLAUDE.md)).
+Last updated: 2026-12-18. Update this file at the end of every piece of work (see [CLAUDE.md](../CLAUDE.md)).
 
-## Next session (written 2026-12-17 on Linux)
+## Next session (written 2026-12-18 on Linux)
+
+- **Ask the maintainer first:** has PortWatch decided on the listing (see *Waiting on others*), and was *Publish branding* clicked at Google (due by 2026-12-22)?
+- `master` is pushed and clean; the Windows clone needs `git pull --ff-only`. Nothing has been released since v0.5.6.
 
 0. **Not released yet (top of `CHANGELOG.md`):** larp from GTA HUB's copy, now the default source (`source::DEFAULT_REPO`), and a clear message for blocked servers. Unit tests and the redirect were checked; a whole download was not, because the provider's malware filter blocks lucia.st and git.larpcity.xyz on the PC used. The Windows build has not been tried.
    - larp has not moved again: GTA HUB calls its page a read-only copy of git.larpcity.xyz. GitHub blocked larpcity/larp on 2026-12-16 after a DMCA notice (HTTP 451). larp's README now points to github.com/larpcitybackup/larp, which answers 404.

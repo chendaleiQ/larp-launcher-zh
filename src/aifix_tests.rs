@@ -249,12 +249,12 @@ fn locked_keys() {
     }
 }
 
-/// The backend texts of this feature exist in all five languages.
+/// The backend texts of this feature exist in all six languages.
 #[test]
 fn backend_texts_in_every_language() {
     for k in ["aifix.drop_unknown", "aifix.drop_locked", "aifix.drop_unchanged", "aifix.drop_duplicate", "aifix.drop_too_many", "aifix.drop_item", "aifix.bad_json"] {
         let texts: std::collections::BTreeSet<&str> = crate::i18n::LANGS.iter().map(|l| crate::i18n::tr(l, k)).collect();
-        assert_eq!(texts.len(), 5, "{k}: one text per language");
+        assert_eq!(texts.len(), crate::i18n::LANGS.len(), "{k}: one text per language");
         assert!(!texts.contains(k), "{k}");
     }
 }
@@ -308,7 +308,7 @@ console.log(JSON.stringify(F.afxHideBlock("A\n```json\n[]\n```")));
 }
 
 /// The UI texts of "Mit KI beheben" and the adapted recommendations exist once in each of the
-/// five language blocks of ui/i18n.js, and every key aifix.js / recommend.js use is one of them.
+/// six language blocks of ui/i18n.js, and every key aifix.js / recommend.js use is one of them.
 #[test]
 fn ui_texts_in_every_language() {
     let ui = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
@@ -327,7 +327,7 @@ fn ui_texts_in_every_language() {
         }
     }
     assert!(used.len() >= 30, "{used:?}");
-    for lang in ["de", "en", "es", "fr", "\"pt-BR\""] {
+    for lang in ["de", "\"de-CH\"", "en", "es", "fr", "\"pt-BR\""] {
         let head = format!("\n  {lang}: {{\n");
         let start = text.find(&head).unwrap_or_else(|| panic!("{lang} block"));
         let end = start + text[start..].find("\n  },").unwrap();

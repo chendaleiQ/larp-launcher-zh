@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **New language: Simplified Chinese (`zh-CN`, 简体中文)**, with the Chinese flag in the language picker. Browsers and systems set to Chinese pick it by themselves; the launcher's interface, backend messages, the game's own setting texts (from larp's `zh-CN` locale) and the web demo speak it too.
+- **Works behind local TUN proxies with fake-IP DNS (Clash/Mihomo, e.g. FlClash).** Domains answered with an address in `198.18.0.0/15` are accepted by the launcher's public-address check, so release checks, downloads and mod hosts no longer fail with "the site's address is not on the public internet". IP literals and other private ranges stay refused.
 
 ## 0.6.0
 

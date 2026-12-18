@@ -151,6 +151,19 @@ fn only_public_addresses_are_connected_to() {
     assert!(!e.is_empty());
 }
 
+/// A local TUN proxy (Clash/Mihomo fake-IP DNS) answers domains with `198.18.0.0/15`:
+/// domain answers in that range are let through, IP literals and other ranges are not.
+#[test]
+fn fake_ip_dns_answers_of_a_local_proxy_are_allowed_only_for_domain_names() {
+    assert!(fake_ip("198.18.1.41".parse().unwrap()));
+    assert!(fake_ip("198.19.255.254".parse().unwrap()));
+    assert!(!fake_ip("8.8.8.8".parse().unwrap()));
+    assert!(!fake_ip("::1".parse().unwrap()));
+    assert_eq!(host_of("git.larpcity.xyz:443"), "git.larpcity.xyz");
+    assert_eq!(host_of("[::1]:443"), "::1");
+    assert_eq!(host_of("example.org"), "example.org");
+}
+
 #[test]
 fn downloads_stay_on_the_projects_host() {
     assert_eq!(download_hosts("codefloe.com"), ["codefloe.com"]);

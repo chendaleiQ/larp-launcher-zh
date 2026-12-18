@@ -178,11 +178,33 @@ fn public_v6(a: Ipv6Addr) -> bool {
     (s[0] & 0xe000) == 0x2000 && !(s[0] == 0x2001 && s[1] < 0x200) && !(s[0] == 0x2001 && s[1] == 0xdb8) && s[0] != 0x2002
 }
 
+/// The fake-IP range `198.18.0.0/15` that local TUN proxies (Clash/Mihomo, e.g. FlClash) hand
+/// out for domain names. Allowing those answers keeps the launcher working behind them, while
+/// IP literals and the other private ranges stay refused.
+fn fake_ip(ip: IpAddr) -> bool {
+    matches!(ip, IpAddr::V4(a) if a.octets()[0] == 198 && (a.octets()[1] == 18 || a.octets()[1] == 19))
+}
+
+/// The host part of a `netloc` (`host:port` or `[v6]:port`).
+fn host_of(netloc: &str) -> &str {
+    if let Some(rest) = netloc.strip_prefix('[') {
+        rest.split(']').next().unwrap_or(rest)
+    } else if let Some((h, _)) = netloc.rsplit_once(':') {
+        h
+    } else {
+        netloc
+    }
+}
+
 /// Name resolution that refuses a name with an address outside the public internet. ureq asks
-/// it for every connection and connects to exactly these addresses.
+/// it for every connection and connects to exactly these addresses. A domain name that resolves
+/// to a local TUN proxy's fake-IP range (`198.18.0.0/15`) is let through; an IP literal there is not.
 pub(crate) fn resolve_public(netloc: &str) -> std::io::Result<Vec<SocketAddr>> {
+    let host = host_of(netloc);
+    let host_is_ip = host.parse::<IpAddr>().is_ok();
     let found: Vec<SocketAddr> = netloc.to_socket_addrs()?.collect();
-    if found.is_empty() || !found.iter().all(|a| public_ip(a.ip())) {
+    let ok = found.iter().all(|a| public_ip(a.ip()) || (!host_is_ip && fake_ip(a.ip())));
+    if found.is_empty() || !ok {
         return Err(std::io::Error::other("the site's address is not on the public internet"));
     }
     Ok(found)

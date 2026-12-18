@@ -93,7 +93,7 @@ function choiceText(value) {
 
 // A number in a text with the language's decimal separator ("0.0 EV" → "0,0 EV" in German; Swiss
 // German keeps the point).
-const localNumber = (text) => (["en", "de-CH"].includes(currentLang) ? text : text.replace(/(\d)\.(\d)/g, "$1,$2"));
+const localNumber = (text) => (["en", "de-CH", "zh-CN"].includes(currentLang) ? text : text.replace(/(\d)\.(\d)/g, "$1,$2"));
 
 const defaultValueText = (v) =>
   hasOwn(DEFAULT_TEXT_KEYS, v) ? t(DEFAULT_TEXT_KEYS[v]) : /\d/.test(v) ? localNumber(v) : choiceText(v);

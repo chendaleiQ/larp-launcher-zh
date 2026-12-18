@@ -22,7 +22,7 @@ pub const LAUNCHER_CONTEXT: &str = "larp Launcher: a Windows app that installs l
 /// Everything the prompt tells, gathered by the caller (`main.rs` `ai_help_prompt`).
 #[derive(Debug, Clone, Default)]
 pub struct HelpInputs {
-    /// The UI language (`de`, `en`, `es`, `fr`, `pt-BR`).
+    /// The UI language (`de`, `en`, `es`, `fr`, `pt-BR`, `zh-CN`).
     pub lang: String,
     /// What the user tried, in English, e.g. "install the own mod owner/repo".
     pub action: String,
@@ -54,6 +54,7 @@ pub fn language_name(lang: &str) -> &'static str {
         "es" => "Spanish",
         "fr" => "French",
         "pt-BR" => "Brazilian Portuguese",
+        "zh-CN" => "Simplified Chinese",
         _ => "English",
     }
 }
@@ -230,7 +231,7 @@ mod tests {
 
     #[test]
     fn language_line_follows_the_ui() {
-        for (lang, name) in [("de", "German"), ("en", "English"), ("es", "Spanish"), ("fr", "French"), ("pt-BR", "Brazilian Portuguese"), ("de-CH", "Swiss German (Zurich dialect)"), ("xx", "English")] {
+        for (lang, name) in [("de", "German"), ("en", "English"), ("es", "Spanish"), ("fr", "French"), ("pt-BR", "Brazilian Portuguese"), ("de-CH", "Swiss German (Zurich dialect)"), ("zh-CN", "Simplified Chinese"), ("xx", "English")] {
             let p = build_prompt(&HelpInputs { lang: lang.into(), ..inputs() });
             assert_eq!(p.lines().next().unwrap(), format!("Please answer in {name}."));
         }

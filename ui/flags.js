@@ -34,6 +34,12 @@ const FLAGS = {
     '<path d="M15 2.2L27.6 10 15 17.8 2.4 10z" fill="#FFDF00"/>' +
     '<circle cx="15" cy="10" r="4.6" fill="#002776"/>' +
     '<path d="M10.6 8.9Q15 7.6 19.5 10.6" fill="none" stroke="#fff" stroke-width="0.9"/></svg>',
+  "zh-CN":
+    '<svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="30" height="20" fill="#DE2910"/>' +
+    '<path d="M5 2.2l1.1 3.4h3.6L6.8 7.6l1.1 3.4L5 8.9 2.1 11l1.1-3.4L.3 5.6h3.6z" fill="#FFDE00"/>' +
+    '<circle cx="10.4" cy="2.6" r="0.7" fill="#FFDE00"/><circle cx="12.2" cy="4.8" r="0.7" fill="#FFDE00"/>' +
+    '<circle cx="12.2" cy="7.8" r="0.7" fill="#FFDE00"/><circle cx="10.4" cy="10" r="0.7" fill="#FFDE00"/></svg>',
 };
 
 // The flag's markup for a language code (an empty string for an unknown one).

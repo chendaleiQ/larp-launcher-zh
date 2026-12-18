@@ -17,7 +17,7 @@ import re
 import subprocess
 import sys
 
-LANGS = ["de", "en", "es", "fr", "pt-BR"]
+LANGS = ["de", "en", "es", "fr", "pt-BR", "zh-CN"]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui", "larp-settings-i18n.js")
 
 

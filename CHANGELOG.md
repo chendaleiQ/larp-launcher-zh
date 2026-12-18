@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **New language: Simplified Chinese (`zh-CN`, 简体中文)**, with the Chinese flag in the language picker. Browsers and systems set to Chinese pick it by themselves; the launcher's interface, backend messages, the game's own setting texts (from larp's `zh-CN` locale) and the web demo speak it too.
+
 ## 0.6.0
 
 - **larp now comes from [GTA HUB's copy](https://git.gtahub.st/github/git.larpcity.xyz--larpcity--larp) by default.** It is a read-only community mirror of larp's own page git.larpcity.xyz, with the same releases. New larp folders use it, and folders that still have the old GitHub address. A folder set to git.larpcity.xyz keeps that; *Use the default source* on the Source page switches it. Problem reports still go to git.larpcity.xyz.

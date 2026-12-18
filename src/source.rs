@@ -573,6 +573,7 @@ pub fn git_locale(lang: &str) -> &'static str {
         "fr" => "fr_FR.UTF-8",
         "es" => "es_ES.UTF-8",
         "pt-BR" => "pt_BR.UTF-8",
+        "zh-CN" => "zh_CN.UTF-8",
         _ => "en_US.UTF-8",
     }
 }

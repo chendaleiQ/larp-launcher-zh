@@ -2059,8 +2059,485 @@ window.LARP_SETTING_TEXT = {
    "about": "Qualidade das sombras do mapa de altura do mundo.",
    "label": "Qualidade sombra do relevo"
   }
- }
-};
+ },
+ "zh-CN": {
+  "alpha_transmission": {
+   "about": "光线穿透薄表面（树叶、布料）的品质。",
+   "label": "薄表面透光"
+  },
+  "antilag2": {
+   "about": "驱动尽量延迟每帧游戏逻辑以降低手柄延迟；帧生成运行时自动关闭。仅限 AMD 显卡。",
+   "label": "AMD Anti-Lag 2"
+  },
+  "async_compute_enabled": {
+   "about": "允许游戏在异步计算队列上执行任务。",
+   "label": "异步计算"
+  },
+  "bvh_quality": {
+   "about": "光线追踪加速结构的品质。",
+   "label": "光追结构品质"
+  },
+  "damage_models_enabled": {
+   "about": "载具和物体的损毁模型。",
+   "label": "损毁模型"
+  },
+  "decal_quality": {
+   "about": "贴花品质。",
+   "label": "贴花品质"
+  },
+  "decoration_texture_shift": {
+   "about": "装饰纹理分辨率的 2 的幂次降级。",
+   "label": "装饰纹理降级"
+  },
+  "deepsurface_quality": {
+   "about": "深层地表（雪地、泥泞、沙地变形）的品质。",
+   "label": "深层地表品质"
+  },
+  "desired_fps": {
+   "about": "游戏在上限之外保留的目标帧率，未发现读取方。",
+   "label": "期望帧率"
+  },
+  "directional_screen_space_shadow_quality": {
+   "about": "太阳屏幕空间阴影的品质。",
+   "label": "太阳屏幕阴影"
+  },
+  "directional_shadow_quality": {
+   "about": "太阳阴影品质。",
+   "label": "太阳阴影品质"
+  },
+  "draw_scale": {
+   "about": "统一调整物体和草地细节的显示距离。低于 100% 时会更积极地剔除小型物体；高于 100% 时，物体和草地细节会在更远处保持可见。单独设置的参数优先级更高。设为 100% 时保持游戏原始数值不变。",
+   "label": "绘制距离缩放"
+  },
+  "exposure": {
+   "about": "成品画面的实时亮度 EV 偏移（-2.0 到 +2.0 EV），无需重启立即生效。",
+   "label": "曝光 (EV)"
+  },
+  "film_grain": {
+   "about": "实验性：游戏叠加在画面上的噪点。关闭即可去除。尚未在游戏中确认。仅限游戏版本 1.0.2.1。",
+   "label": "胶片颗粒"
+  },
+  "first_person": {
+   "about": "以角色双眼观察的视角，步行和驾驶时均可用（游戏本身已有此视角，但没有默认按键能切到它）。按 F7 也可切换。仅限游戏版本 1.0.2.1。",
+   "label": "第一人称视角"
+  },
+  "first_person_on_foot": {
+   "about": "允许步行时切换到第一人称视角。启用后，可用 F7 或游戏内的镜头提示切换当前视角。仅限游戏版本 1.0.2.1。",
+   "label": "允许步行时使用第一人称"
+  },
+  "first_person_vehicle": {
+   "about": "允许驾驶车辆时切换到第一人称视角。启用后，可用 F7 或游戏内的镜头提示切换当前视角。仅限游戏版本 1.0.2.1。",
+   "label": "允许驾驶时使用第一人称"
+  },
+  "fov_first_on_foot": {
+   "about": "步行时第一人称视角的宽度（16:9 下的水平角度）。默认值为游戏原值。仅限游戏版本 1.0.2.1。该数值对应游戏的常规视角；游戏镜头本身更宽或更窄时，实际视角也随之变化。",
+   "label": "视野：第一人称，步行"
+  },
+  "fov_first_vehicle": {
+   "about": "载具中第一人称视角的宽度（16:9 下的水平角度）。默认值为游戏原值。仅限游戏版本 1.0.2.1。该数值对应游戏的常规视角；游戏镜头本身更宽或更窄时，实际视角也随之变化。",
+   "label": "视野：第一人称，载具"
+  },
+  "fov_third_on_foot": {
+   "about": "步行时角色身后视角的宽度（16:9 下的水平角度）。默认值为游戏原值。仅限游戏版本 1.0.2.1。该数值对应游戏的常规视角；游戏镜头本身更宽或更窄时，实际视角也随之变化。",
+   "label": "视野：第三人称，步行"
+  },
+  "fov_third_vehicle": {
+   "about": "所乘载具身后视角的宽度（16:9 下的水平角度）。默认值为游戏原值。仅限游戏版本 1.0.2.1。该数值对应游戏的常规视角；游戏镜头本身更宽或更窄时，实际视角也随之变化。",
+   "label": "视野：第三人称，载具"
+  },
+  "frame_generation": {
+   "about": "在游戏帧之间生成 1 到 5 帧（2x 到 6x；FSR 和 DittoSR 只生成 1 帧）。需开启 DLSS、FSR 或 DittoSR 超分。",
+   "label": "帧生成"
+  },
+  "frame_generator": {
+   "about": "选择生成中间帧的技术：NVIDIA DLSS 帧生成、AMD FSR、MVFG（兼容层自带，任意显卡，最高 6x）或 DittoSR（在其 ini 中设置 frame_gen=1）。每种都可与任意超分搭配。",
+   "label": "帧生成器"
+  },
+  "frame_rate": {
+   "about": "游戏目标每秒帧数：决定请求的帧间隔与游戏时钟最小步长。",
+   "label": "帧率上限"
+  },
+  "fur_display_quality": {
+   "about": "毛发显示品质。",
+   "label": "毛发显示品质"
+  },
+  "gamma": {
+   "about": "画面伽马值，游戏默认 15 对应 2.4（gamma x 0.0533 + 1.6）。",
+   "label": "伽马值"
+  },
+  "global_illumination_quality": {
+   "about": "全局光照品质。",
+   "label": "全局光照品质"
+  },
+  "graphics_quality_preset": {
+   "about": "游戏画质预设编号，未发现读取方。",
+   "label": "画质预设"
+  },
+  "grass_lod": {
+   "about": "草地细节的距离缩放。",
+   "label": "草地细节距离"
+  },
+  "hair_gpu_memory_budget": {
+   "about": "显卡上的毛发显存预算。",
+   "label": "毛发显存预算"
+  },
+  "hair_simulation_quality": {
+   "about": "毛发物理模拟品质。",
+   "label": "毛发模拟品质"
+  },
+  "hdr": {
+   "about": "在 Windows 已开启 HDR 模式的显示器上以 HDR10 输出画面；此时游戏会生成自己的 HDR 画面。关闭则为 SDR 画面。",
+   "label": "HDR10 输出"
+  },
+  "hdr_paper_white": {
+   "about": "HDR10 输出时 SDR 部分（HUD 和菜单）的亮度。立即生效，无需重启。",
+   "label": "HDR 纸白亮度（尼特）"
+  },
+  "hdr_peak_nits": {
+   "about": "告知游戏的显示器峰值亮度，游戏的 HDR 色调映射以此为目标。默认为显示器报告的数值。",
+   "label": "HDR 峰值亮度（尼特）"
+  },
+  "hud_placement": {
+   "about": "原生超宽屏输出时的实验性雷达位置。",
+   "label": "HUD 位置"
+  },
+  "hud_scale": {
+   "about": "锚定在左下角的实验性雷达尺寸。",
+   "label": "HUD 缩放"
+  },
+  "imposter_quality": {
+   "about": "远景平面替代体（Imposter）的品质。",
+   "label": "远景替代体品质"
+  },
+  "language": {
+   "about": "菜单、性能面板与诊断提示的显示语言。修改后立即生效。",
+   "label": "语言"
+  },
+  "lens_flares": {
+   "about": "实验性：强光和太阳在镜头上留下的光晕。关闭即可去除。尚未在游戏中确认。仅限游戏版本 1.0.2.1。",
+   "label": "镜头光晕"
+  },
+  "lens_flares_screen_res_div_exponent": {
+   "about": "镜头光晕分辨率，按屏幕的 2 的幂次缩放。",
+   "label": "镜头光晕分辨率"
+  },
+  "lighting_quality": {
+   "about": "光照品质。",
+   "label": "光照品质"
+  },
+  "local_shadow_quality": {
+   "about": "局部光源阴影品质。",
+   "label": "局部阴影品质"
+  },
+  "map_msaa": {
+   "about": "地图多重采样抗锯齿。",
+   "label": "地图抗锯齿"
+  },
+  "mirror_quality": {
+   "about": "镜面反射品质。",
+   "label": "镜面反射品质"
+  },
+  "motion_blur": {
+   "about": "游戏自带动态模糊。",
+   "label": "动态模糊"
+  },
+  "motion_blur_limit": {
+   "about": "最长模糊距离，限制动态模糊的最大长度（游戏默认 16）。",
+   "label": "动态模糊上限"
+  },
+  "motion_blur_scale": {
+   "about": "动态模糊强度，长度乘数（游戏默认 1）。",
+   "label": "动态模糊强度"
+  },
+  "nvapi_cvv": {
+   "about": "针对开启了 Resizable BAR / 扩展 BAR1 (> 256 MiB) 但无法使用 D3D12 GPU_UPLOAD 的 NVIDIA 显卡（如 RTX 20 系，或 Win10 / 旧版 Win11 下的 RTX 30/40/50 系），可选启用 NVAPI CPU 可见显存 (CVV)。默认关闭，下次启动生效。",
+   "label": "NVAPI CPU 可见显存 (CVV)"
+  },
+  "object_detail_distance": {
+   "about": "物体细节的距离缩放。",
+   "label": "物体细节距离"
+  },
+  "particle_quality": {
+   "about": "粒子效果品质。",
+   "label": "粒子品质"
+  },
+  "people_props_texture_limit": {
+   "about": "行人配饰最高纹理品质。",
+   "label": "行人配饰纹理"
+  },
+  "people_texture_limit": {
+   "about": "行人最高纹理品质。",
+   "label": "行人纹理上限"
+  },
+  "pom_quality": {
+   "about": "视差遮蔽贴图品质。",
+   "label": "视差遮蔽品质"
+  },
+  "ray_reconstruction": {
+   "about": "超分时用 NVIDIA DLSS 光线重建（Ray Reconstruction）为光线追踪照明降噪。需要 RTX 显卡、以 DLSS 作为超分，以及光线重建运行库（nvngx_dlssd.dll）；否则使用普通超分。",
+   "label": "光线重建"
+  },
+  "reflection_quality": {
+   "about": "反射品质。",
+   "label": "反射品质"
+  },
+  "reflex": {
+   "about": "驱动尽量延迟每帧游戏逻辑以降低手柄延迟；增强模式还会锁定显卡高频。仅限 NVIDIA 显卡。",
+   "label": "NVIDIA Reflex"
+  },
+  "resolution": {
+   "about": "游戏渲染输出尺寸：包含窗口、后台缓冲区及按输出缩放的渲染目标。",
+   "label": "分辨率"
+  },
+  "rt_directional_shadows": {
+   "about": "太阳光线追踪阴影。",
+   "label": "光追太阳阴影"
+  },
+  "rt_dynamic_shadows": {
+   "about": "移动物体的光线追踪阴影。",
+   "label": "光追动态阴影"
+  },
+  "rt_local_shadows": {
+   "about": "局部光源的光线追踪阴影。",
+   "label": "光追局部阴影"
+  },
+  "rt_lod_light_shadows": {
+   "about": "远景灯光的光线追踪阴影。",
+   "label": "光追远景灯光"
+  },
+  "scaling_mode": {
+   "about": "游戏自带超分（超分关闭时）的渲染尺寸占输出尺寸的比例：1/1 为完整输出（原生）。越低越快，也越柔和。主机默认以 2/3 渲染：在 Series S 上超分器会将其放大到完整输出，在 Series X 上只超分到 2/3、其余部分直接拉伸，因此在此选择 2/3 在 Series X 上会更锐利。开启 DLSS 或 FSR 超分时，改由超分模式决定尺寸。",
+   "label": "渲染比例 (游戏)"
+  },
+  "shadow_alpha_shadow_quality": {
+   "about": "半透明表面的阴影品质。",
+   "label": "半透明阴影品质"
+  },
+  "shadow_alpha_tinted_shadows": {
+   "about": "半透明表面的染色阴影。",
+   "label": "半透明染色阴影"
+  },
+  "shadow_grass_shadows": {
+   "about": "草地阴影品质。",
+   "label": "草地阴影"
+  },
+  "shadow_long_shadows": {
+   "about": "长距离阴影。",
+   "label": "长阴影"
+  },
+  "shadow_particle_shadows": {
+   "about": "粒子阴影。",
+   "label": "粒子阴影"
+  },
+  "shadow_soft_shadows": {
+   "about": "柔和阴影。",
+   "label": "软阴影"
+  },
+  "sharpen_intensity": {
+   "about": "高级设置中的第二锐化强度，未发现读取方。",
+   "label": "锐化强度 (高级)"
+  },
+  "small_cull_threshold": {
+   "about": "小于此尺寸的小物体将不会被绘制。",
+   "label": "小物体剔除阈值"
+  },
+  "ssro_sample_count": {
+   "about": "屏幕空间反射与遮蔽的采样数。",
+   "label": "屏幕空间采样"
+  },
+  "subsurface_scatter_quality": {
+   "about": "次表面散射品质（皮肤等材质）。",
+   "label": "次表面散射"
+  },
+  "sync_interval": {
+   "about": "每帧等待屏幕刷新的次数；仅在帧率上限为 0 时生效。",
+   "label": "垂直同步间隔"
+  },
+  "taa": {
+   "about": "游戏的时间性抗锯齿：0 为关闭，大于 0 为开启（游戏默认 1）。",
+   "label": "时间性抗锯齿"
+  },
+  "tessellation": {
+   "about": "曲面细分级别。",
+   "label": "曲面细分"
+  },
+  "texture_detail": {
+   "about": "将流式纹理整体降低 1 或 2 级：每降 1 级可节省约四分之三的近景显存占用，适合显存吃紧时使用（见 F9 面板 VRAM）。",
+   "label": "纹理细节"
+  },
+  "texture_distance_all": {
+   "about": "所有纹理的细节距离缩放。",
+   "label": "纹理距离 (全部)"
+  },
+  "texture_distance_buildings": {
+   "about": "建筑纹理的细节距离缩放。",
+   "label": "纹理距离 (建筑)"
+  },
+  "texture_distance_distant": {
+   "about": "远景模型的纹理细节距离缩放。",
+   "label": "纹理距离 (远景)"
+  },
+  "texture_distance_far_1": {
+   "about": "超远景模型 1 级纹理细节距离缩放。",
+   "label": "纹理距离 (超远 1)"
+  },
+  "texture_distance_far_2": {
+   "about": "超远景模型 2 级纹理细节距离缩放。",
+   "label": "纹理距离 (超远 2)"
+  },
+  "texture_distance_far_3": {
+   "about": "超远景模型 3 级纹理细节距离缩放。",
+   "label": "纹理距离 (超远 3)"
+  },
+  "texture_distance_far_4": {
+   "about": "超远景模型 4 级纹理细节距离缩放。",
+   "label": "纹理距离 (超远 4)"
+  },
+  "texture_distance_hd_models": {
+   "about": "高精度模型的纹理细节距离缩放。",
+   "label": "纹理距离 (高清)"
+  },
+  "texture_distance_high_mat": {
+   "about": "高细节材质的纹理距离缩放。",
+   "label": "纹理距离 (高材质)"
+  },
+  "texture_distance_lone_hd": {
+   "about": "无父级高精度模型的纹理细节距离缩放。",
+   "label": "纹理距离 (独立高清)"
+  },
+  "texture_distance_low_mat": {
+   "about": "低细节材质的纹理距离缩放。",
+   "label": "纹理距离 (低材质)"
+  },
+  "texture_distance_medium_mat": {
+   "about": "中细节材质的纹理距离缩放。",
+   "label": "纹理距离 (中材质)"
+  },
+  "texture_distance_objects": {
+   "about": "物体纹理的细节距离缩放。",
+   "label": "纹理距离 (物体)"
+  },
+  "texture_level_bias": {
+   "about": "手动添加的纹理层级偏移（小于 0 更锐利，大于 0 更模糊）。",
+   "label": "纹理层级偏移"
+  },
+  "texture_quality": {
+   "about": "纹理品质，未发现读取方。",
+   "label": "纹理品质"
+  },
+  "texture_streaming_quality": {
+   "about": "纹理流式加载品质。",
+   "label": "纹理流式加载"
+  },
+  "texture_upgrades_a_frame": {
+   "about": "流式加载器每帧最多执行的纹理细节升级次数。",
+   "label": "每帧纹理升级数"
+  },
+  "timecycle_quality": {
+   "about": "昼夜时间循环效果品质。",
+   "label": "昼夜效果品质"
+  },
+  "transfer_queues_enabled": {
+   "about": "允许游戏使用传输队列。",
+   "label": "传输队列"
+  },
+  "tree_quality": {
+   "about": "树木品质。",
+   "label": "树木品质"
+  },
+  "tree_tessellation_enabled": {
+   "about": "树木曲面细分。",
+   "label": "树木曲面细分"
+  },
+  "upscaler": {
+   "about": "画面超分辨率技术：NVIDIA DLSS、AMD FSR（支持 FSR 4 的 AMD 显卡用 FSR 4，否则 FSR 3.1）或 DittoSR（其文件夹 dittosr 位于 larp.exe 旁，或由 LARP_DITTOSR_PATH 指定），替代游戏自带超分（关闭；未另设渲染比例时，游戏自带超分以输出尺寸的三分之二渲染）。",
+   "label": "超分辨率"
+  },
+  "upscaler_mode": {
+   "about": "开启 DLSS、FSR 或 DittoSR 超分时的渲染尺寸（宽和高各为输出尺寸的一部分）：原生 1（仅抗锯齿）、超高质量 0.77、质量 0.667、平衡 0.58、性能 0.5、超级性能 0.333，取最接近的 16 像素倍数。",
+   "label": "超分模式"
+  },
+  "upscaler_sharpening": {
+   "about": "超分画面的锐化：FSR 使用自带锐化（RCAS），DLSS 使用 NVIDIA Image Scaling，游戏自带超分下不启用。DittoSR 由其自身的 dittosr.ini（sharpness）控制。开启任何超分时，游戏自带的锐化都不会运行。",
+   "label": "超分锐化"
+  },
+  "vehicle_hd_count": {
+   "about": "同时保持高精度模型的载具数量。",
+   "label": "高精度载具数"
+  },
+  "vehicle_lod_bias": {
+   "about": "载具细节偏移。",
+   "label": "载具细节偏移"
+  },
+  "vehicle_texture_limit": {
+   "about": "载具最高纹理品质。",
+   "label": "载具纹理上限"
+  },
+  "vignette": {
+   "about": "画面四角和边缘的压暗效果，包括瞄准或高速移动时。关闭即移除。仅限游戏版本 1.0.2.1。",
+   "label": "暗角"
+  },
+  "volumetrics_lighting_quality": {
+   "about": "体积效果光照品质。",
+   "label": "体积光照品质"
+  },
+  "volumetrics_quality": {
+   "about": "体积效果品质（雾、光束）。",
+   "label": "体积品质"
+  },
+  "volumetrics_raymarch_resolution_unclamped": {
+   "about": "以未限制分辨率执行体积光线步进。",
+   "label": "体积全分辨率"
+  },
+  "vrs_enabled": {
+   "about": "可变速率着色（VRS）。",
+   "label": "可变速率着色"
+  },
+  "water_lighting_quality": {
+   "about": "水面光照品质。",
+   "label": "水面光照品质"
+  },
+  "water_quality": {
+   "about": "水面品质。",
+   "label": "水面品质"
+  },
+  "water_reflection_res_x": {
+   "about": "水面反射宽度。",
+   "label": "水面反射宽度"
+  },
+  "water_reflection_res_y": {
+   "about": "水面反射高度。",
+   "label": "水面反射高度"
+  },
+  "water_reflection_ssr": {
+   "about": "水面屏幕空间反射。",
+   "label": "水面屏幕反射"
+  },
+  "water_simulation_quality": {
+   "about": "水体模拟品质。",
+   "label": "水体模拟品质"
+  },
+  "water_surface_wave_sim_quality": {
+   "about": "水面波浪模拟品质。",
+   "label": "水面波浪模拟"
+  },
+  "water_tessellation_quality": {
+   "about": "水面曲面细分。",
+   "label": "水面曲面细分"
+  },
+  "weapon_texture_limit": {
+   "about": "武器最高纹理品质。",
+   "label": "武器纹理上限"
+  },
+  "weather_fix": {
+   "about": "实验性：修复游戏中卡住的天气：已过期的天气保持、脚本遗留的天气锁定，以及已到达剧情章节对应的季节。天气仍会按游戏自身的日程缓慢变化。仅限游戏版本 1.0.2.1。",
+   "label": "天气修复"
+  },
+  "world_height_shadow_quality": {
+   "about": "世界高度图阴影品质。",
+   "label": "高度图阴影品质"
+  }
+ }};
 window.LARP_SETTING_DEFAULTS = {
  "alpha_transmission": null,
  "async_compute_enabled": null,
@@ -2284,5 +2761,27 @@ window.LARP_CHOICE_TEXT = {
   "ultra": "ultra",
   "ultra performance": "ultra desempenho",
   "ultra quality": "ultra qualidade"
- }
-};
+ },
+ "zh-CN": {
+  "1 level down": "降 1 级",
+  "2 levels down": "降 2 级",
+  "auto": "自动",
+  "balanced": "平衡",
+  "boost": "增强",
+  "centered": "居中",
+  "custom": "自定义",
+  "full": "完整",
+  "high": "高",
+  "low": "低",
+  "medium": "中",
+  "native": "原生",
+  "off": "关",
+  "on": "开",
+  "performance": "性能",
+  "quality": "质量",
+  "screen edges": "屏幕边缘",
+  "special": "特殊",
+  "ultra": "超高",
+  "ultra performance": "超级性能",
+  "ultra quality": "超高质量"
+ }};

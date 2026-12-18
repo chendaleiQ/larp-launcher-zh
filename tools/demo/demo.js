@@ -11,6 +11,7 @@
     es: { only: "Esto es solo una demo: aquí no se instala, inicia ni guarda nada.", note: "Demo con datos de ejemplo", get: "Descargar el launcher", close: "Cerrar el aviso" },
     fr: { only: "Ceci n’est qu’une démo : rien n’est installé, lancé ni enregistré ici.", note: "Démo avec des données d’exemple", get: "Télécharger le launcher", close: "Fermer la note" },
     "pt-BR": { only: "Isto é só uma demonstração: nada é instalado, iniciado ou salvo aqui.", note: "Demonstração com dados de exemplo", get: "Baixar o launcher", close: "Fechar o aviso" },
+    "zh-CN": { only: "这只是演示：此处不会安装、启动或保存任何内容。", note: "演示使用示例数据", get: "下载启动器", close: "关闭提示" },
   };
   let lang = new URLSearchParams(location.search).get("lang");
   const text = () => TEXT[lang] || TEXT.en;

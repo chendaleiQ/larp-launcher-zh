@@ -90,5 +90,19 @@ window.LARP_EXTRA_TEXT = {
    "label": "Manter pipelines gráficos na RAM",
    "about": "Mantém os pipelines gráficos pré-aquecidos residentes na RAM do sistema. Ative só em PCs com 64 GB ou mais de RAM instalada e folga de memória comprometida suficiente. Vale a partir da próxima inicialização; LARP_KEEP_GRAPHICS_PIPELINES tem prioridade."
   }
+ },
+ "zh-CN": {
+  "volumetrics_quality": {
+   "label": "体积品质",
+   "about": "体积效果（雾气、光束）的品质。"
+  },
+  "pipeline_cache_dir": {
+   "label": "管线缓存文件夹",
+   "about": "编译后的管线（驱动的 blob）和游戏管线列表的存放位置，替代缓存中的 `pipelines` 文件夹。路径中包含 `;` 或 `#` 时无法在此填写（可通过环境变量设置）。下次启动时生效；LARP_PIPELINE_CACHE_DIR 优先。"
+  },
+  "keep_graphics_pipelines": {
+   "label": "将图形管线保留在内存中",
+   "about": "让预热过的图形管线常驻系统内存。仅在安装内存 64 GB 或以上且提交内存余量充足的电脑上启用。下次启动时生效；LARP_KEEP_GRAPHICS_PIPELINES 优先。"
+  }
  }
 };
